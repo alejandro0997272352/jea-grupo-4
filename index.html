@@ -1072,6 +1072,9 @@
     let cloudSaveTimer = null;
     let lastCloudTimestamp = 0;
 
+    // Respaldo de seguridad con el último avance real registrado en la nube (para que ningún dato previo se pierda jamás)
+    const SEED_CLOUD_STATE = {"attendances": {"0250282100|bayas bayas liseth carolina": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "2250040165|orta cadena christopher joel": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "1755448550|albaracin molina alisson noelia": [1, 2, 3], "0250260254|moposita chela mauricio daniel": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250257367|patin pasto maria esthela": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202404505|fogacho guingla elva de lourddes": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202699575|pasto patin juan david": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250303179|guaman saltos fiorela jamilex": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "1754927844|chacha agualongo darwin sebastian": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202365953|rea punina mishel micaela": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202678330|sisa rea fanny nataly": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250148715|rumitaxi gavilan elisa lisseth": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250281367|chimbo patin jessenia marilu": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202579256|chimbo pasto raul oswaldo": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250308517|chimbolema agualsaca mario david": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "1805450333|melo naranjo neyser pabel": [1, 2, 3, 4], "0202700241|condemaita pachucho kevin ariel": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250344868|manobanda cando jonnathan riquelme": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "2351099573|moreira guaranga chris maibet": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202420899|nunez aguiar mishel estefania": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250054616|ortiz aucatoma alex isaac": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202665477|rea gavilan vilma janneth": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250180908|perez pasto jenifer stefania": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0250160744|perez pasto andrea karolina": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "1756150395|mueses silva fernanda camila": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "0202292371|moposita taris luis medardo": [1]}, "shifts": {"0605336775|acan palag erick abraham": "tarde", "1250181607|andrade pacherris kevin andres": "tarde", "2101319636|castillo cadena yarli yani": "tarde", "06055222283|cayambe lata omar javier": "tarde", "0605522283|cayambe lata omar javier": "tarde", "0202684882|chacha gavilan willian fabian": "tarde", "0605996420|charco paca dina lizbeth": "tarde", "0202700241|condemaita pachucho kevin ariel": "tarde", "1752542900|coraizaca amangandi adamaris noemi": "tarde", "0250087871|guaman chimborazo mario jesus": "tarde", "0250198017|malan yanez erik alexander": "tarde", "1851031599|marin quintanilla carlos mesias": "tarde", "0202292371|moposita taris luis medardo": "tarde", "2351099573|moreira guaranga chris maibet": "tarde", "1756150395|mueses silva fernanda camila": "tarde", "0202420899|nunez aguiar mishel estefania": "tarde", "2250040165|orta cadena christopher joel": "tarde", "0250054616|ortiz aucatoma alex isaac": "tarde", "0250160744|perez pasto andrea karolina": "tarde", "0250180908|perez pasto jenifer stefania": "tarde", "1850417484|quinatoa quinatoa gabriel orlando": "tarde", "1850457357|ramos jimenez mercedes guadalupe": "tarde", "0202665477|rea gavilan vilma janneth": "tarde", "0250140779|rea lumbi neysser fabian": "tarde", "0250229721|rea rea lorena estefania": "tarde", "0202174413|sisa lumbi leydi belen": "tarde", "1501194706|tapuy tapuy jorge salvador": "tarde", "0504074352|yaguache castillo leslie daniela": "tarde", "0250187291|yauqui ushca alex remigio": "tarde", "1850476803|pilco chicaiza jessica estefania": "tarde"}, "groupOverrides": {"1805672506|anancolla pilla manuela del rocio": "Grupo 4", "0250344868|manobanda cando jonnathan riquelme": "Grupo 6", "1850457357|ramos jimenez mercedes guadalupe": "Sin grupo", "0202365953|rea punina mishel micaela": "Grupo 5", "0250229721|rea rea lorena estefania": "Sin grupo"}, "customMembers": [{"name": "Pilco Chicaiza Jessica Estefania", "id": "1850476803", "group": "Grupo 6"}]};
+
     function setCloudBadge(status, text) {
       const dot = document.getElementById('cloudSyncDot');
       const lbl = document.getElementById('cloudSyncText');
@@ -1087,7 +1090,7 @@
     }
 
     function buildCloudSnapshot() {
-      // Guardamos en la nube: asistencias, horarios (mañana/tarde) y cambios de grupo / nuevos integrantes
+      // Guardamos en la nube solo las entradas con datos (compacto < 4KB para evitar adjuntos externos en ntfy)
       const groupOverrides = {};
       const initialKeys = new Set(INITIAL_EXCEL_ROWS.map(r => (r.id ? String(r.id).trim() : '') + '|' + norm(r.name)));
       const customMembers = [];
@@ -1105,21 +1108,63 @@
         }
       }
 
+      const compactAtt = {};
+      for (const [k, arr] of Object.entries(state.attendances || {})) {
+        if (Array.isArray(arr) && arr.length > 0) {
+          compactAtt[k] = arr;
+        }
+      }
+
+      const compactShifts = {};
+      for (const [k, sh] of Object.entries(state.shifts || {})) {
+        if (sh === 'tarde') {
+          compactShifts[k] = 'tarde';
+        }
+      }
+
       return {
         ts: Date.now(),
         clientId: CLIENT_ID,
         updatedBy: state.adminUser || 'Admin',
-        attendances: state.attendances,
-        shifts: state.shifts,
+        attendances: compactAtt,
+        shifts: compactShifts,
         groupOverrides,
         customMembers
       };
+    }
+
+    async function extractSnapFromNtfyEvent(evt) {
+      if (!evt || evt.event !== 'message') return null;
+      // Caso 1: Mensaje con archivo adjunto (cuando el JSON superó 4096 bytes)
+      if (evt.attachment && evt.attachment.url) {
+        try {
+          const r = await fetch(evt.attachment.url, { cache: 'no-store' });
+          if (r.ok) {
+            const snap = await r.json();
+            if (snap && snap.ts) return snap;
+          }
+        } catch (err) {
+          console.warn('Error leyendo adjunto ntfy:', err);
+        }
+      }
+      // Caso 2: Mensaje JSON directo en línea
+      if (evt.message && evt.message.trim().startsWith('{')) {
+        try {
+          const snap = JSON.parse(evt.message);
+          if (snap && snap.ts) return snap;
+        } catch {}
+      }
+      return null;
     }
 
     function applyCloudSnapshot(snap, showNotification = false) {
       if (!snap || typeof snap !== 'object') return;
       if (snap.ts && snap.ts <= lastCloudTimestamp) return;
       lastCloudTimestamp = snap.ts || Date.now();
+
+      // Preservar estado de paneles abiertos del usuario actual para no cerrarle su vista mientras trabaja
+      const prevExpanded = new Set(state.expanded);
+      const prevFocused = state.focusedGroup;
 
       if (snap.attendances && typeof snap.attendances === 'object') {
         state.attendances = snap.attendances;
@@ -1143,13 +1188,18 @@
       });
 
       if (Array.isArray(snap.customMembers)) {
+        const existingKeys = new Set(baseRows.map(r => (r.id ? String(r.id).trim() : '') + '|' + norm(r.name)));
         for (const cm of snap.customMembers) {
           if (cm && cm.name) {
-            baseRows.push({
-              name: titleCase(String(cm.name).replace(/\s+/g, ' ').trim()),
-              id: String(cm.id ?? '').trim(),
-              group: cm.group || UNASSIGNED
-            });
+            const cmKey = (cm.id ? String(cm.id).trim() : '') + '|' + norm(cm.name);
+            if (!existingKeys.has(cmKey)) {
+              existingKeys.add(cmKey);
+              baseRows.push({
+                name: titleCase(String(cm.name).replace(/\s+/g, ' ').trim()),
+                id: String(cm.id ?? '').trim(),
+                group: cm.group || UNASSIGNED
+              });
+            }
           }
         }
       }
@@ -1161,6 +1211,9 @@
       });
 
       state.participants = baseRows.map((p, idx) => ({ ...p, uid: idx + 1 }));
+      state.expanded = prevExpanded;
+      state.focusedGroup = prevFocused;
+
       try {
         const rows = state.participants.map(p => ({
           name: p.name,
@@ -1180,9 +1233,9 @@
       } catch {}
 
       renderAll();
-      setCloudBadge('ok', '☁️ Nube sincronizada');
+      setCloudBadge('ok', `☁️ Sincronizado (${snap.updatedBy || 'En vivo'})`);
       if (showNotification) {
-        showToast(`☁️ Datos actualizados por ${snap.updatedBy || 'otro dispositivo'}`);
+        showToast(`☁️ Asistencias actualizadas en vivo por ${snap.updatedBy || 'tu compañera'}`);
       }
     }
 
@@ -1190,23 +1243,37 @@
       setCloudBadge('saving', '☁️ Guardando en la nube…');
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(async () => {
+        // Antes de empujar, fusionar cualquier cambio más reciente que esté en la nube para no pisar a otro usuario
+        try {
+          const preRes = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=15m', { cache: 'no-store' });
+          if (preRes.ok) {
+            const text = await preRes.text();
+            const lines = text.trim().split('\n').filter(Boolean);
+            if (lines.length) {
+              const lastEvt = JSON.parse(lines[lines.length - 1]);
+              const remoteSnap = await extractSnapFromNtfyEvent(lastEvt);
+              if (remoteSnap && remoteSnap.ts > lastCloudTimestamp && remoteSnap.clientId !== CLIENT_ID) {
+                // Fusionar asistencias remotas con las locales
+                if (remoteSnap.attendances) {
+                  for (const [rk, rarr] of Object.entries(remoteSnap.attendances)) {
+                    if (!(rk in state.attendances)) {
+                      state.attendances[rk] = rarr;
+                    }
+                  }
+                }
+                if (remoteSnap.shifts) {
+                  state.shifts = { ...remoteSnap.shifts, ...state.shifts };
+                }
+              }
+            }
+          }
+        } catch {}
+
         const snap = buildCloudSnapshot();
         lastCloudTimestamp = snap.ts;
         let savedOk = false;
 
-        // 1. Guardar en Base de Datos Cloud persistente (RESTFUL-API.DEV)
-        try {
-          const res = await fetch(CLOUD_API_URL, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: 'jea_grupo_4_state_v1', data: snap })
-          });
-          if (res.ok) savedOk = true;
-        } catch (e) {
-          console.warn('Cloud DB PUT warning:', e);
-        }
-
-        // 2. Transmitir actualización en tiempo real a otros dispositivos (NTFY.SH)
+        // Transmitir actualización en tiempo real a otros dispositivos (NTFY.SH)
         try {
           const res2 = await fetch(NTFY_TOPIC_URL, {
             method: 'POST',
@@ -1218,43 +1285,28 @@
         }
 
         setCloudBadge(savedOk ? 'ok' : 'error', savedOk ? '☁️ Guardado en la nube' : '☁️ Guardado local');
-      }, 350);
+      }, 280);
     }
 
     async function fetchCloudState(manual = false) {
       if (manual) setCloudBadge('saving', '☁️ Sincronizando…');
       let latestSnap = null;
 
-      // Consultar Base de Datos Cloud principal
-      try {
-        const res = await fetch(CLOUD_API_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const obj = await res.json();
-          if (obj && obj.data && obj.data.ts) {
-            latestSnap = obj.data;
-          }
-        }
-      } catch (e) {
-        console.warn('Cloud DB GET warning:', e);
-      }
-
-      // Consultar caché de mensajes de NTFY por si tiene un cambio más reciente
+      // Consultar mensajes de NTFY (soportando tanto JSON directo como adjuntos attachment.json)
       try {
         const res2 = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=48h', { cache: 'no-store' });
         if (res2.ok) {
           const text = await res2.text();
           const lines = text.trim().split('\n').filter(Boolean);
-          for (let i = lines.length - 1; i >= 0; i--) {
+          for (let i = lines.length - 1; i >= Math.max(0, lines.length - 8); i--) {
             try {
               const evt = JSON.parse(lines[i]);
-              if (evt && evt.event === 'message' && evt.message) {
-                const msgSnap = JSON.parse(evt.message);
-                if (msgSnap && msgSnap.ts) {
-                  if (!latestSnap || msgSnap.ts > latestSnap.ts) {
-                    latestSnap = msgSnap;
-                  }
-                  break;
+              const msgSnap = await extractSnapFromNtfyEvent(evt);
+              if (msgSnap && msgSnap.ts) {
+                if (!latestSnap || msgSnap.ts > latestSnap.ts) {
+                  latestSnap = msgSnap;
                 }
+                break;
               }
             } catch {}
           }
@@ -1272,17 +1324,15 @@
     }
 
     function startRealtimeCloudListener() {
-      // Escuchar cambios en vivo de otros celulares/PCs mediante Server-Sent Events (SSE)
+      // 1. Escuchar cambios en vivo de otros celulares/PCs mediante Server-Sent Events (SSE)
       try {
         const es = new EventSource(NTFY_TOPIC_URL + '/sse');
-        es.onmessage = (e) => {
+        es.onmessage = async (e) => {
           try {
             const evt = JSON.parse(e.data);
-            if (evt && evt.event === 'message' && evt.message) {
-              const snap = JSON.parse(evt.message);
-              if (snap && snap.clientId !== CLIENT_ID && snap.ts > lastCloudTimestamp) {
-                applyCloudSnapshot(snap, true);
-              }
+            const snap = await extractSnapFromNtfyEvent(evt);
+            if (snap && snap.clientId !== CLIENT_ID && snap.ts > lastCloudTimestamp) {
+              applyCloudSnapshot(snap, true);
             }
           } catch {}
         };
@@ -1290,7 +1340,14 @@
         console.warn('SSE warning:', e);
       }
 
-      // Sincronizar también al volver a la pestaña del celular
+      // 2. Respaldo automático cada 8 segundos por si la red móvil corta el SSE
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchCloudState(false);
+        }
+      }, 8000);
+
+      // 3. Sincronizar al volver a la pestaña del celular o computadora
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
           fetchCloudState(false);
@@ -1322,16 +1379,27 @@
     }
 
     function loadAttendances() {
+      // Cargar primero la semilla de respaldo con el avance real de la nube
+      if (SEED_CLOUD_STATE) {
+        state.attendances = { ...(SEED_CLOUD_STATE.attendances || {}) };
+        state.shifts = { ...(SEED_CLOUD_STATE.shifts || {}) };
+      }
       try {
         const raw = localStorage.getItem(ATT_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') state.attendances = parsed;
+          if (parsed && typeof parsed === 'object') {
+            for (const [k, v] of Object.entries(parsed)) {
+              if (Array.isArray(v) && v.length > 0) state.attendances[k] = v;
+            }
+          }
         }
         const rawShifts = localStorage.getItem(SHIFT_STORAGE_KEY);
         if (rawShifts) {
           const parsedShifts = JSON.parse(rawShifts);
-          if (parsedShifts && typeof parsedShifts === 'object') state.shifts = parsedShifts;
+          if (parsedShifts && typeof parsedShifts === 'object') {
+            state.shifts = { ...state.shifts, ...parsedShifts };
+          }
         }
       } catch (e) {
         console.warn(e);
@@ -1680,7 +1748,25 @@
       } catch (e) {
         console.warn(e);
       }
-      applyRows(INITIAL_EXCEL_ROWS, ORIGINAL_NAME, false);
+      // Si no hay almacenamiento local en este dispositivo, aplicar las asignaciones de grupo y miembros de SEED_CLOUD_STATE
+      const seededRows = INITIAL_EXCEL_ROWS.map(r => {
+        const k = (r.id ? String(r.id).trim() : '') + '|' + norm(r.name);
+        const ov = SEED_CLOUD_STATE && SEED_CLOUD_STATE.groupOverrides && SEED_CLOUD_STATE.groupOverrides[k];
+        return ov ? { ...r, groupRaw: ov === UNASSIGNED ? '' : ov } : r;
+      });
+      if (SEED_CLOUD_STATE && Array.isArray(SEED_CLOUD_STATE.customMembers)) {
+        const existingKeys = new Set(seededRows.map(r => (r.id ? String(r.id).trim() : '') + '|' + norm(r.name)));
+        for (const cm of SEED_CLOUD_STATE.customMembers) {
+          if (cm && cm.name) {
+            const cmKey = (cm.id ? String(cm.id).trim() : '') + '|' + norm(cm.name);
+            if (!existingKeys.has(cmKey)) {
+              existingKeys.add(cmKey);
+              seededRows.push({ name: cm.name, id: cm.id || '', groupRaw: cm.group || '' });
+            }
+          }
+        }
+      }
+      applyRows(seededRows, ORIGINAL_NAME, false);
     }
 
     function buildMap() {
