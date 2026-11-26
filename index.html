@@ -939,13 +939,21 @@
 
     const AUTH_STORAGE_KEY = 'jea_mit_auth_session_v1';
     const ADMIN_ACCOUNTS = {
-      'alejandro': { pass: 'jea12282022', displayName: 'Alejandro', welcomeWord: '¡Bienvenido' },
-      'lorena':    { pass: 'jea200311',   displayName: 'Lorena',    welcomeWord: '¡Bienvenida' },
-      'guadalupe': { pass: 'jea200603',   displayName: 'Guadalupe', welcomeWord: '¡Bienvenida' }
+      'alejandro': { passes: ['jea12282022'], displayName: 'Alejandro', welcomeWord: '¡Bienvenido' },
+      'lorena':    { passes: ['jea200311'],   displayName: 'Lorena',    welcomeWord: '¡Bienvenida' },
+      'guadalupe': { passes: ['jea200603', 'jea', '200603'], displayName: 'Guadalupe', welcomeWord: '¡Bienvenida' }
     };
+    function findAdminAccount(rawUser) {
+      const k = norm(rawUser || '');
+      if (!k) return null;
+      if (ADMIN_ACCOUNTS[k]) return ADMIN_ACCOUNTS[k];
+      if (k.includes('guadalupe') || k === 'guada' || k === 'lupe') return ADMIN_ACCOUNTS['guadalupe'];
+      if (k.includes('lorena') || k === 'lore') return ADMIN_ACCOUNTS['lorena'];
+      if (k.includes('alejandro') || k === 'alejo') return ADMIN_ACCOUNTS['alejandro'];
+      return null;
+    }
     function getAdminProfile(name) {
-      const k = norm(name || 'alejandro');
-      return ADMIN_ACCOUNTS[k] || { displayName: titleCase(name || 'Administrador'), welcomeWord: '¡Bienvenido' };
+      return findAdminAccount(name) || ADMIN_ACCOUNTS['alejandro'] || { displayName: titleCase(name || 'Administrador'), welcomeWord: '¡Bienvenido' };
     }
 
     const state = {
@@ -1627,10 +1635,10 @@
       const pEl = document.getElementById('loginPassword');
       const errEl = document.getElementById('loginErrorMsg');
       const u = norm(uEl ? uEl.value : '');
-      const p = (pEl ? pEl.value : '').trim().toLowerCase();
-      const account = ADMIN_ACCOUNTS[u];
+      const p = (pEl ? pEl.value : '').replace(/\s+/g, '').toLowerCase();
+      const account = findAdminAccount(u);
 
-      if (account && account.pass === p) {
+      if (account && (account.passes ? account.passes.includes(p) : account.pass === p)) {
         state.isAdmin = true;
         state.adminUser = account.displayName;
         try {
