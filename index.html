@@ -295,17 +295,29 @@
           <p class="text-[11px] text-amber-700/80 mt-1 truncate">integrantes</p>
         </div>
 
-        <!-- Promedio Asistencias (Nov + Dic = 44 días hábiles) -->
-        <div class="p-2.5 sm:p-0 sm:pl-5 rounded-2xl bg-emerald-50/60 sm:bg-transparent border border-emerald-200/60 sm:border-0 sm:border-l sm:border-slate-200/80 min-w-0">
+        <!-- Promedio Asistencias (Nov + Dic = 42 días hábiles) -->
+        <button type="button" onclick="window.__setComplianceFilter('con_asistencia')"
+                title="Haz clic para ver solo las personas que tienen asistencia registrada"
+                class="p-2.5 sm:p-0 sm:pl-5 rounded-2xl bg-emerald-50/60 sm:bg-transparent border border-emerald-200/60 sm:border-0 sm:border-l sm:border-slate-200/80 min-w-0 text-left cursor-pointer hover:opacity-90 transition">
           <p class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-emerald-700">Asistencias</p>
           <p id="metricAttendanceAvg" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700 tabular-nums mt-0.5 leading-none">0%</p>
           <p id="metricAttendanceSub" class="text-[11px] text-slate-500 mt-1 truncate">0 / 42 días Nov–Dic</p>
-        </div>
+        </button>
       </div>
 
-      <!-- Resumen rápido de Cumplimiento (InformeCumplimientoJA4) visible de inmediato en celular -->
+      <!-- Resumen rápido de Cumplimiento y Personas con Asistencia visible de inmediato en celular -->
       <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="window.__setComplianceFilter('con_asistencia')"
+                  class="px-2.5 py-1 rounded-xl bg-cyan-100 hover:bg-cyan-200/80 border border-cyan-400 text-cyan-950 text-xs font-extrabold tabular-nums inline-flex items-center gap-1 cursor-pointer shadow-2xs">
+            <span>📋 Con asistencia:</span>
+            <span id="metricConAsistencia">0</span>
+          </button>
+          <button type="button" onclick="window.__setComplianceFilter('sin_asistencia')"
+                  class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-300 text-slate-700 text-xs font-extrabold tabular-nums inline-flex items-center gap-1 cursor-pointer">
+            <span>⏳ Sin asistencia:</span>
+            <span id="metricSinAsistencia">0</span>
+          </button>
           <button type="button" onclick="window.__setComplianceFilter('si_cumple')"
                   class="px-2.5 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200/80 border border-emerald-300 text-emerald-900 text-xs font-extrabold tabular-nums inline-flex items-center gap-1 cursor-pointer">
             <span>✅ Sí cumplen:</span>
@@ -2036,6 +2048,13 @@
 
     // ---------- KPIs y Actualización Parcial sin Parpadeo ----------
     function updateAttendanceKPIs() {
+      const conAttEl = document.getElementById('metricConAsistencia');
+      const sinAttEl = document.getElementById('metricSinAsistencia');
+      const conAttCount = state.participants.filter(p => getAttSet(p).size > 0).length;
+      const sinAttCount = state.participants.length - conAttCount;
+      if (conAttEl) conAttEl.textContent = conAttCount;
+      if (sinAttEl) sinAttEl.textContent = sinAttCount;
+
       const groupedPeople = state.participants.filter(p => p.group !== UNASSIGNED);
       const totalPeople = groupedPeople.length;
       if (!totalPeople) {
@@ -2050,7 +2069,7 @@
       const avgCount = (totalMarks / totalPeople).toFixed(1).replace(/\.0$/, '');
       const avgPct = Math.round((totalMarks / (totalPeople * TOTAL_SESSIONS)) * 100);
       els.attAvg.textContent = `${avgPct}%`;
-      els.attSub.textContent = `${avgCount} / ${TOTAL_SESSIONS} días Nov–Dic`;
+      els.attSub.textContent = `${conAttCount} con asist. · ${avgCount}/${TOTAL_SESSIONS}d`;
     }
 
     function updateParticipantAttendanceDOM(uid) {
@@ -2180,6 +2199,8 @@
     }
 
     function renderFilterPills(total, grouped, unassigned) {
+      const conAsistenciaCount = state.participants.filter(p => getAttSet(p).size > 0).length;
+      const sinAsistenciaCount = total - conAsistenciaCount;
       const lowAttCount = state.participants.filter(p => {
         if (p.group === UNASSIGNED) return false;
         const pct = Math.round((getAttSet(p).size / TOTAL_SESSIONS) * 100);
@@ -2191,6 +2212,8 @@
       const noCumpleCount = state.participants.filter(isNoCumplido).length;
       const defs = [
         ['all', 'Todos', total],
+        ['con_asistencia', '📋 Con asistencia', conAsistenciaCount],
+        ['sin_asistencia', '⏳ Sin asistencia', sinAsistenciaCount],
         ['si_cumple', '✅ Sí cumplen', siCumpleCount],
         ['no_cumple', '❌ No cumplen', noCumpleCount],
         ['grouped', 'Con grupo', grouped],
@@ -2714,9 +2737,13 @@
                 </span>
                 <span class="flex flex-wrap items-center gap-1.5 mt-1">
                   ${(() => {
+                    const withAtt = members.filter(m => getAttSet(m).size > 0).length;
                     const okC = members.filter(isCumplido).length;
                     const noC = members.filter(isNoCumplido).length;
                     return `
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-cyan-100/90 text-cyan-950 border border-cyan-300/80 text-[10px] font-extrabold tabular-nums">
+                        📋 ${withAtt}/${members.length} con asist.
+                      </span>
                       <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100/90 text-emerald-900 border border-emerald-300/80 text-[10px] font-extrabold tabular-nums">
                         ✅ ${okC} cumplen
                       </span>
@@ -2821,7 +2848,21 @@
       els.accordionControls.classList.remove('hidden');
 
       const cards = [];
-      if (state.filter === 'low_att') {
+      if (state.filter === 'con_asistencia' || state.filter === 'sin_asistencia') {
+        const hasAttFn = state.filter === 'con_asistencia'
+          ? (m) => getAttSet(m).size > 0
+          : (m) => getAttSet(m).size === 0;
+        names.forEach(g => {
+          const members = (map.get(g) || []).filter(hasAttFn);
+          if (members.length > 0) {
+            cards.push(buildGroupCardHtml(g, members, true, false, q));
+          }
+        });
+        const unFiltered = unassignedList.filter(hasAttFn);
+        if (unFiltered.length > 0) {
+          cards.push(buildGroupCardHtml(UNASSIGNED, unFiltered, true, false, q));
+        }
+      } else if (state.filter === 'low_att') {
         names.forEach(g => {
           const members = (map.get(g) || []).filter(m => Math.round((getAttSet(m).size / TOTAL_SESSIONS) * 100) < 50);
           if (members.length > 0) {
