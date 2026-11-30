@@ -125,12 +125,12 @@
 
   <!-- Encabezado Institucional -->
   <header class="dark-liquid-header text-white relative overflow-hidden border-b border-white/10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-14 sm:pt-7 sm:pb-16 relative z-10">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-5 pb-14 sm:pt-7 sm:pb-16 relative z-10">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-2 min-w-0">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] sm:text-xs font-semibold text-slate-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>Ministerio de Infraestructura y Transporte · JÓVENES EN ACCIÓN 4</span>
+        <div class="space-y-2 min-w-0 text-center sm:text-left">
+          <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] sm:text-xs font-semibold text-slate-200 max-w-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+            <span class="truncate">Ministerio de Infraestructura y Transporte · JÓVENES EN ACCIÓN 4</span>
           </div>
           <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             REPORTE DE JORNADA · QUIÉNES TRABAJARON HOY
@@ -140,36 +140,36 @@
           </p>
         </div>
 
-        <!-- Botones Principales de Administrador, Nube, Descarga de PDF y Excel -->
-        <div class="flex flex-wrap items-center gap-2 no-print">
+        <!-- Botones Principales de Administrador, Nube, Descarga de PDF y Excel (Cuadrados y centrados en celular) -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full lg:w-auto no-print">
           <button id="btnAuthHeader" type="button"
-                  class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
+                  class="min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center">
             <span id="authHeaderIcon">🔓</span>
-            <span id="authHeaderText">Admin Único: Alejandro</span>
+            <span id="authHeaderText" class="truncate">Admin: Alejandro</span>
           </button>
           <button id="btnCloudSyncStatus" type="button" title="Sincronizar cambios en la nube ahora"
-                  class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-2">
-            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="cloudSyncText">☁️ Nube sincronizada</span>
+                  class="min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center">
+            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="cloudSyncText" class="truncate">☁️ Nube sincronizada</span>
           </button>
           <button id="btnPdfSiHeader" type="button"
-                  class="min-h-[42px] px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition cursor-pointer inline-flex items-center gap-2">
-            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                  class="col-span-2 sm:col-span-1 min-h-[42px] w-full sm:w-auto px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition cursor-pointer inline-flex items-center justify-center gap-2 text-center">
+            <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
             <span>Descargar PDF (Sí Trabajaron · <span id="headerBtnCountSi">64</span>)</span>
           </button>
           <button id="btnPdfNoHeader" type="button"
-                  class="min-h-[42px] px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-rose-950/40 transition cursor-pointer inline-flex items-center gap-2">
-            <i data-lucide="file-x-2" class="w-4 h-4"></i>
+                  class="col-span-2 sm:col-span-1 min-h-[42px] w-full sm:w-auto px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-rose-950/40 transition cursor-pointer inline-flex items-center justify-center gap-2 text-center">
+            <i data-lucide="file-x-2" class="w-4 h-4 shrink-0"></i>
             <span>Descargar PDF (No Trabajaron · <span id="headerBtnCountNo">110</span>)</span>
           </button>
           <button id="btnPdfAmbosHeader" type="button"
-                  class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-            <i data-lucide="file-text" class="w-4 h-4 text-cyan-300"></i>
-            <span>PDF Completo (Todos)</span>
+                  class="min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center">
+            <i data-lucide="file-text" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+            <span>PDF Completo</span>
           </button>
           <button id="btnExcelHeader" type="button"
-                  class="min-h-[42px] px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-300"></i>
+                  class="min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-300 shrink-0"></i>
             <span>Excel (.xlsx)</span>
           </button>
         </div>
@@ -178,97 +178,91 @@
   </header>
 
   <!-- Panel Resumen Ejecutivo -->
-  <section class="max-w-6xl w-full mx-auto px-4 sm:px-6 -mt-10 relative z-20">
-    <div class="liquid-glass rounded-3xl p-4 sm:p-6 space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+  <section class="max-w-6xl w-full mx-auto px-3.5 sm:px-6 -mt-10 relative z-20">
+    <div class="liquid-glass rounded-3xl p-3.5 sm:p-6 space-y-4">
+      <!-- 4 Tarjetas KPI Perfectamente Cuadradas y Centradas en Celular (grid-cols-2) y PC (grid-cols-4) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 items-stretch">
         <!-- Total Listado -->
-        <div class="p-4 rounded-2xl bg-white/90 border border-slate-200/80 flex items-center justify-between">
-          <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Total Listado</p>
-            <p id="kpiTotal" class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums mt-1">169</p>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">Integrantes activos</p>
+        <div class="p-3 sm:p-4 rounded-2xl bg-white/95 border-2 border-slate-200/90 flex flex-col items-center justify-between text-center shadow-xs min-w-0 overflow-hidden">
+          <div class="w-full flex flex-col items-center">
+            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">📋 Total Listado</span>
+            <p id="kpiTotal" class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums mt-1 leading-none">174</p>
+            <span class="mt-1.5 inline-block text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">100% Activos</span>
           </div>
-          <span class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-lg font-extrabold shrink-0">📋</span>
+          <div class="w-full mt-2.5 pt-2 border-t border-slate-100">
+            <p class="text-[11px] text-slate-500 font-bold">Integrantes JEA 4</p>
+          </div>
         </div>
 
         <!-- SÍ TRABAJARON HOY -->
-        <div class="p-4 rounded-2xl bg-emerald-50/90 border-2 border-emerald-400/80 flex items-center justify-between shadow-sm">
-          <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">✅ Sí Trabajaron</p>
-            <div class="flex items-baseline gap-2 mt-1">
-              <p id="kpiSi" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 tabular-nums">64</p>
-              <span id="kpiSiPct" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 tabular-nums">37.9%</span>
-            </div>
-            <p class="text-xs text-emerald-800/80 font-semibold mt-0.5">Con asistencia (X)</p>
+        <div class="p-3 sm:p-4 rounded-2xl bg-emerald-50/95 border-2 border-emerald-400/90 flex flex-col items-center justify-between text-center shadow-xs min-w-0 overflow-hidden">
+          <div class="w-full flex flex-col items-center">
+            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-800">✅ Sí Trabajaron</span>
+            <p id="kpiSi" class="font-display text-3xl sm:text-4xl font-extrabold text-emerald-700 tabular-nums mt-1 leading-none">64</p>
+            <span id="kpiSiPct" class="mt-1.5 inline-block text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 tabular-nums">36.8%</span>
           </div>
           <button id="btnCardPdfSi" type="button" title="Descargar PDF de las personas que SÍ trabajaron hoy"
-                  class="no-print px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex flex-col items-center gap-0.5 shrink-0">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>PDF Sí</span>
+                  class="no-print mt-2.5 w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Descargar PDF Sí</span>
           </button>
         </div>
 
         <!-- NUEVOS / RECUPERACIÓN DE HORAS -->
-        <div class="p-4 rounded-2xl bg-indigo-50/90 border-2 border-indigo-400/80 flex items-center justify-between shadow-sm">
-          <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">🆕 Nuevos (Recuperan)</p>
-            <div class="flex items-baseline gap-2 mt-1">
-              <p id="kpiNuevos" class="font-display text-3xl sm:text-4xl font-extrabold text-indigo-700 tabular-nums">0</p>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-200/80 text-indigo-900">Por Grupos</span>
-            </div>
-            <p class="text-xs text-indigo-800/80 font-semibold mt-0.5">Recuperación de horas</p>
+        <div class="p-3 sm:p-4 rounded-2xl bg-indigo-50/95 border-2 border-indigo-400/90 flex flex-col items-center justify-between text-center shadow-xs min-w-0 overflow-hidden">
+          <div class="w-full flex flex-col items-center">
+            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-indigo-800">🆕 Nuevos</span>
+            <p id="kpiNuevos" class="font-display text-3xl sm:text-4xl font-extrabold text-indigo-700 tabular-nums mt-1 leading-none">0</p>
+            <span class="mt-1.5 inline-block text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-200/80 text-indigo-900">Recuperan Horas</span>
           </div>
           <button id="btnCardPdfNuevos" type="button" title="Descargar PDF de Nuevos (Recuperación de Horas)"
-                  class="no-print px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex flex-col items-center gap-0.5 shrink-0">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>PDF Nuevos</span>
+                  class="no-print mt-2.5 w-full py-1.5 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Descargar PDF Nuevos</span>
           </button>
         </div>
 
         <!-- NO TRABAJARON HOY -->
-        <div class="p-4 rounded-2xl bg-rose-50/90 border-2 border-rose-400/80 flex items-center justify-between shadow-sm">
-          <div>
-            <p class="text-xs font-extrabold uppercase tracking-wider text-rose-800">❌ No Trabajaron</p>
-            <div class="flex items-baseline gap-2 mt-1">
-              <p id="kpiNo" class="font-display text-3xl sm:text-4xl font-extrabold text-rose-600 tabular-nums">105</p>
-              <span id="kpiNoPct" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-rose-200/80 text-rose-900 tabular-nums">62.1%</span>
-            </div>
-            <p class="text-xs text-rose-800/80 font-semibold mt-0.5">Sin marca en listado</p>
+        <div class="p-3 sm:p-4 rounded-2xl bg-rose-50/95 border-2 border-rose-400/90 flex flex-col items-center justify-between text-center shadow-xs min-w-0 overflow-hidden">
+          <div class="w-full flex flex-col items-center">
+            <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-800">❌ No Trabajaron</span>
+            <p id="kpiNo" class="font-display text-3xl sm:text-4xl font-extrabold text-rose-600 tabular-nums mt-1 leading-none">110</p>
+            <span id="kpiNoPct" class="mt-1.5 inline-block text-[10px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-200/80 text-rose-900 tabular-nums">63.2%</span>
           </div>
           <button id="btnCardPdfNo" type="button" title="Descargar PDF de las personas que NO trabajaron hoy"
-                  class="no-print px-2.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer flex flex-col items-center gap-0.5 shrink-0">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>PDF No</span>
+                  class="no-print mt-2.5 w-full py-1.5 px-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] sm:text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Descargar PDF No</span>
           </button>
         </div>
       </div>
 
       <!-- Barra de Toma de Asistencia por Días (28/11/2026 al 25/12/2026) -->
       <div class="pt-3 border-t border-slate-200/80 space-y-2.5 no-print">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-black">📅</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-black shrink-0">📅</span>
             <div>
               <p class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
                 Control de Asistencia Diaria · <span class="text-emerald-700">28/11/2026 al 25/12/2026</span> (28 Días)
               </p>
               <p class="text-[11px] text-slate-500 font-semibold">
-                Día activo para pasar lista: <strong id="activeDateFullLabel" class="text-slate-900">Sáb 28/11/2026</strong> · Toca cualquier fecha para cambiar de día o abre el calendario de cada persona
+                Día activo: <strong id="activeDateFullLabel" class="text-slate-900">Sáb 28/11/2026</strong> · Toca cualquier fecha para cambiar de día
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto">
             <button id="btnPrevDate" type="button"
-                    class="h-8 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                    class="h-9 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer flex items-center justify-center">
               ◀ Anterior
             </button>
             <button id="btnNextDate" type="button"
-                    class="h-8 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                    class="h-9 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer flex items-center justify-center">
               Siguiente ▶
             </button>
             <button id="btnMarkAllActiveDate" type="button"
-                    class="h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center gap-1">
+                    class="col-span-2 sm:col-span-1 h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1">
               <span>✓ Marcar</span>
               <span id="btnMarkAllDateText">28/11/2026</span>
               <span>a visibles</span>
@@ -282,43 +276,42 @@
 
       <!-- Tarjetas de Resumen por Grupo de los que SÍ Trabajaron Hoy -->
       <div class="pt-3 border-t border-slate-200/80">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-1 mb-2 text-center sm:text-left">
           <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Distribución por Grupos — Personas que SÍ Trabajaron Hoy (64)</span>
-          <span class="text-xs font-bold text-emerald-700">Haz clic en cualquier grupo para filtrarlo</span>
+          <span class="text-[11px] font-bold text-emerald-700">Toca un grupo para filtrarlo</span>
         </div>
-        <div id="groupSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+        <div id="groupSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
       </div>
 
-      <!-- Píldoras de Filtros de Detalle (Copiadas de la página de 3 usuarios: Cumplimiento, Horario Mañana/Tarde, Con Asistencia) -->
-      <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 no-print">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Detalles:</span>
+      <!-- Píldoras de Filtros de Detalle (Cuadradas en cuadrícula en celular, fila en PC) -->
+      <div class="pt-3 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2.5 no-print">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto">
           <button type="button" onclick="window.__setDetailFilter('ALL')" id="pillDetailALL"
-                  class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-extrabold tabular-nums cursor-pointer transition">
+                  class="h-8 px-2.5 rounded-xl bg-slate-900 text-white text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
             Todos (<span id="detailCountAll">174</span>)
           </button>
+          <button type="button" onclick="window.__setDetailFilter('con_asist')" id="pillDetailConAsist"
+                  class="h-8 px-2.5 rounded-xl bg-cyan-100 hover:bg-cyan-200/80 border border-cyan-400 text-cyan-950 text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
+            📋 Con Asist.:&nbsp;<span id="detailCountConAsist">64</span>
+          </button>
           <button type="button" onclick="window.__setDetailFilter('si_cumple')" id="pillDetailSiCumple"
-                  class="px-3 py-1 rounded-xl bg-emerald-100 hover:bg-emerald-200/80 border border-emerald-300 text-emerald-900 text-xs font-extrabold tabular-nums cursor-pointer transition">
-            ✅ Sí cumplen: <span id="detailCountSiCumple">144</span>
+                  class="h-8 px-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200/80 border border-emerald-300 text-emerald-900 text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
+            ✅ Cumplen:&nbsp;<span id="detailCountSiCumple">144</span>
           </button>
           <button type="button" onclick="window.__setDetailFilter('no_cumple')" id="pillDetailNoCumple"
-                  class="px-3 py-1 rounded-xl bg-rose-100 hover:bg-rose-200/80 border border-rose-300 text-rose-800 text-xs font-extrabold tabular-nums cursor-pointer transition">
-            ❌ No cumplen: <span id="detailCountNoCumple">30</span>
+                  class="h-8 px-2.5 rounded-xl bg-rose-100 hover:bg-rose-200/80 border border-rose-300 text-rose-800 text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
+            ❌ No cumplen:&nbsp;<span id="detailCountNoCumple">30</span>
           </button>
           <button type="button" onclick="window.__setDetailFilter('manana')" id="pillDetailManana"
-                  class="px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200/80 border border-sky-300 text-sky-900 text-xs font-extrabold tabular-nums cursor-pointer transition">
-            ☀️ Horario Mañana: <span id="detailCountManana">143</span>
+                  class="h-8 px-2.5 rounded-xl bg-sky-100 hover:bg-sky-200/80 border border-sky-300 text-sky-900 text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
+            ☀️ Mañana:&nbsp;<span id="detailCountManana">143</span>
           </button>
           <button type="button" onclick="window.__setDetailFilter('tarde')" id="pillDetailTarde"
-                  class="px-3 py-1 rounded-xl bg-indigo-100 hover:bg-indigo-200/80 border border-indigo-300 text-indigo-900 text-xs font-extrabold tabular-nums cursor-pointer transition">
-            🌤️ Horario Tarde: <span id="detailCountTarde">31</span>
-          </button>
-          <button type="button" onclick="window.__setDetailFilter('con_asist')" id="pillDetailConAsist"
-                  class="px-3 py-1 rounded-xl bg-cyan-100 hover:bg-cyan-200/80 border border-cyan-400 text-cyan-950 text-xs font-extrabold tabular-nums cursor-pointer transition">
-            📋 Con Asistencia: <span id="detailCountConAsist">64</span>
+                  class="h-8 px-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200/80 border border-indigo-300 text-indigo-900 text-[11px] sm:text-xs font-extrabold tabular-nums cursor-pointer transition flex items-center justify-center text-center">
+            🌤️ Tarde:&nbsp;<span id="detailCountTarde">31</span>
           </button>
         </div>
-        <span class="text-[11px] font-extrabold text-slate-500">
+        <span class="text-[11px] font-extrabold text-slate-500 text-center shrink-0">
           👑 Administrador Único: <strong class="text-slate-900">Alejandro</strong>
         </span>
       </div>
@@ -326,14 +319,14 @@
   </section>
 
   <!-- Barra Flotante de Buscador, Filtro por Pestañas y Filtro por Grupo -->
-  <div class="sticky top-2 z-30 mt-4 px-4 sm:px-6 max-w-6xl w-full mx-auto no-print">
+  <div class="sticky top-2 z-30 mt-3.5 px-3.5 sm:px-6 max-w-6xl w-full mx-auto no-print">
     <div class="liquid-glass rounded-2xl p-2.5 sm:p-3.5 space-y-2.5 shadow-md">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2">
         <!-- Buscador -->
         <div class="relative flex-1 flex items-center">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
           <input id="searchInput" type="search" autocomplete="off"
-                 placeholder="Buscar por nombre, apellido, cédula, N° de hoja o grupo…"
+                 placeholder="Buscar por nombre, apellido, cédula o grupo…"
                  class="w-full h-10 pl-10 pr-9 rounded-xl bg-white border border-slate-200 focus:border-slate-900 text-sm font-semibold text-slate-900 outline-none" />
           <button id="btnClearSearch" type="button"
                   class="hidden absolute right-2 w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 items-center justify-center text-xs font-bold cursor-pointer">
@@ -341,27 +334,27 @@
           </button>
         </div>
 
-        <!-- Selector de vista -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Selector de vista (Cuadrícula 2x2 centrada en celular, fila en PC) -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-1.5">
           <button type="button" data-view="si"
-                  class="view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs cursor-pointer">
+                  class="view-btn h-9 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-600 text-white shadow-xs cursor-pointer flex items-center justify-center text-center">
             ✅ Sí Trabajaron (<span id="tabCountSi">64</span>)
           </button>
           <button type="button" data-view="nuevos"
-                  class="view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-900 border border-indigo-300 hover:bg-indigo-100 cursor-pointer">
-            🆕 Nuevos · Recuperan Horas (<span id="tabCountNuevos">0</span>)
+                  class="view-btn h-9 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-indigo-50 text-indigo-900 border border-indigo-300 hover:bg-indigo-100 cursor-pointer flex items-center justify-center text-center">
+            🆕 Nuevos (<span id="tabCountNuevos">0</span>)
           </button>
           <button type="button" data-view="no"
-                  class="view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-900 border border-rose-300 hover:bg-rose-100 cursor-pointer">
-            ❌ No Trabajaron (<span id="tabCountNo">105</span>)
+                  class="view-btn h-9 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-rose-50 text-rose-900 border border-rose-300 hover:bg-rose-100 cursor-pointer flex items-center justify-center text-center">
+            ❌ No Trabajaron (<span id="tabCountNo">110</span>)
           </button>
           <button type="button" data-view="both"
-                  class="view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">
-            Ver Todos
+                  class="view-btn h-9 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer flex items-center justify-center text-center">
+            Ver Todos (174)
           </button>
           <button id="btnOpenAddNuevo" type="button"
-                  class="shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer inline-flex items-center gap-1">
-            <span>+ Agregar a Nuevos</span>
+                  class="col-span-2 sm:col-span-1 h-9 px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1 text-center">
+            <span>+ Agregar Persona a Nuevos (Recupera Horas)</span>
           </button>
         </div>
       </div>
@@ -466,8 +459,8 @@
     <!-- =================================================================== -->
     <section id="sectionNuevosTrabajaron" class="hidden space-y-4">
       <div class="rounded-3xl bg-white border-2 border-indigo-400 shadow-md overflow-hidden">
-        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-2.5">
             <span class="w-11 h-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-xl font-black shrink-0">🆕</span>
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-100">Apartado Especial · Recuperación de Horas por Grupos (28/11/2026 – 25/12/2026)</span>
@@ -477,26 +470,26 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full sm:w-auto no-print">
             <button id="btnAddNuevoFromHeader" type="button"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center gap-1.5">
+                    class="col-span-2 sm:col-span-1 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition cursor-pointer inline-flex items-center justify-center gap-1.5">
               <span>+ Agregar Nuevo a un Grupo</span>
             </button>
             <button id="btnCopyNuevos" type="button"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar Nuevos (WhatsApp)</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Copiar Nuevos</span>
             </button>
             <button id="btnDownloadPdfNuevosSection" type="button"
-                    class="min-h-[38px] px-4 py-1.5 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-indigo-700"></i>
-              <span>Descargar PDF (Nuevos)</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white text-indigo-900 hover:bg-indigo-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="file-down" class="w-3.5 h-3.5 text-indigo-700 shrink-0"></i>
+              <span>PDF Nuevos</span>
             </button>
           </div>
         </div>
 
         <!-- Contenedor de Tablas Separadas por Grupo para NUEVOS -->
-        <div id="containerNuevosGroups" class="p-4 sm:p-5 space-y-6 bg-indigo-50/30"></div>
+        <div id="containerNuevosGroups" class="p-3 sm:p-5 space-y-5 bg-indigo-50/30"></div>
       </div>
     </section>
 
@@ -505,8 +498,8 @@
     <!-- =================================================================== -->
     <section id="sectionSiTrabajaron" class="space-y-4">
       <div class="rounded-3xl bg-white border-2 border-emerald-400 shadow-md overflow-hidden">
-        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-2.5">
             <span class="w-11 h-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-xl font-black shrink-0">✓</span>
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Listado Oficial de Asistencia del Día · Separado por Grupos</span>
@@ -516,22 +509,22 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full sm:w-auto no-print">
             <button id="btnCopySi" type="button"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar por Grupos (WhatsApp)</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Copiar (WhatsApp)</span>
             </button>
             <button id="btnDownloadPdfSiSection" type="button"
-                    class="min-h-[38px] px-4 py-1.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-emerald-700"></i>
-              <span>Descargar PDF (Sí Trabajaron)</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="file-down" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+              <span>PDF (Sí Trabajaron)</span>
             </button>
           </div>
         </div>
 
-        <!-- Contenedor de Tablas Separadas por Grupo (Grupo 1, Grupo 2, Grupo 3, Grupo 4, Grupo 5) -->
-        <div id="containerSiGroups" class="p-4 sm:p-5 space-y-6 bg-slate-50/50"></div>
+        <!-- Contenedor de Tablas Separadas por Grupo -->
+        <div id="containerSiGroups" class="p-3 sm:p-5 space-y-5 bg-slate-50/50"></div>
       </div>
     </section>
 
@@ -540,33 +533,33 @@
     <!-- =================================================================== -->
     <section id="sectionNoTrabajaron" class="hidden space-y-4">
       <div class="rounded-3xl bg-white border-2 border-rose-400 shadow-md overflow-hidden">
-        <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-2.5">
             <span class="w-11 h-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-xl font-black shrink-0">✕</span>
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-100">Reporte de Inasistencia del Día · Con su Grupo Asignado</span>
               <h2 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight">
-                PERSONAS QUE NO TRABAJARON HOY (<span id="headerCountNo">105</span>)
+                PERSONAS QUE NO TRABAJARON HOY (<span id="headerCountNo">110</span>)
               </h2>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full sm:w-auto no-print">
             <button id="btnCopyNo" type="button"
-                    class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span>Copiar No Trabajaron</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>Copiar (WhatsApp)</span>
             </button>
             <button id="btnDownloadPdfNoSection" type="button"
-                    class="min-h-[38px] px-4 py-1.5 rounded-xl bg-white text-rose-900 hover:bg-rose-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center gap-1.5">
-              <i data-lucide="file-down" class="w-3.5 h-3.5 text-rose-700"></i>
-              <span>Descargar PDF (No Trabajaron)</span>
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white text-rose-900 hover:bg-rose-50 text-xs font-extrabold shadow-sm transition cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <i data-lucide="file-down" class="w-3.5 h-3.5 text-rose-700 shrink-0"></i>
+              <span>PDF (No Trabajaron)</span>
             </button>
           </div>
         </div>
 
         <!-- Contenedor de Tablas Separadas por Grupo para quienes NO trabajaron -->
-        <div id="containerNoGroups" class="p-4 sm:p-5 space-y-6 bg-slate-50/50"></div>
+        <div id="containerNoGroups" class="p-3 sm:p-5 space-y-5 bg-slate-50/50"></div>
       </div>
     </section>
 
@@ -898,9 +891,9 @@
       const bBtn = $('btnBannerSwitchAuth');
 
       if (state.isAdmin) {
-        if (hBtn) hBtn.className = 'min-h-[42px] px-3.5 py-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5';
+        if (hBtn) hBtn.className = 'min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center';
         if (hIcon) hIcon.textContent = '👑';
-        if (hText) hText.textContent = 'Admin Único: Alejandro (Activo)';
+        if (hText) hText.textContent = 'Admin: Alejandro';
         if (bIcon) {
           bIcon.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shrink-0 shadow-xs';
           bIcon.textContent = '👑';
@@ -909,12 +902,12 @@
         if (bDesc) bDesc.textContent = 'Tienes el control exclusivo para tomar asistencia (28/11 al 25/12), gestionar el apartado Nuevos, cambiar horarios Mañana/Tarde y grupos.';
         if (bBtn) {
           bBtn.textContent = 'Pasar a Modo Lectura';
-          bBtn.className = 'self-start sm:self-center shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition cursor-pointer';
+          bBtn.className = 'self-center shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition cursor-pointer';
         }
       } else {
-        if (hBtn) hBtn.className = 'min-h-[42px] px-3.5 py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5';
+        if (hBtn) hBtn.className = 'min-h-[40px] w-full sm:w-auto px-3 py-2 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1.5 text-center';
         if (hIcon) hIcon.textContent = '🔒';
-        if (hText) hText.textContent = 'Acceso Admin (Solo Alejandro)';
+        if (hText) hText.textContent = 'Admin: Alejandro';
         if (bIcon) {
           bIcon.className = 'w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-base shrink-0 shadow-xs';
           bIcon.textContent = '👀';
@@ -923,7 +916,7 @@
         if (bDesc) bDesc.textContent = 'Puedes buscar participantes, ver sus fichas de cumplimiento, horarios y asistencias. Inicia sesión como Alejandro para editar.';
         if (bBtn) {
           bBtn.textContent = '🔐 Iniciar sesión (Alejandro)';
-          bBtn.className = 'self-start sm:self-center shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer';
+          bBtn.className = 'self-center shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer';
         }
       }
     }
@@ -1541,26 +1534,21 @@
         counts[r.grupo] = (counts[r.grupo] || 0) + 1;
       });
 
-      $('groupSummaryCards').innerHTML = mainGroups.map(g => {
+      $('groupSummaryCards').innerHTML = mainGroups.map((g, idx) => {
         const active = state.groupFilter === g;
         const c = counts[g] || 0;
         const totalInG = getActiveRecords().filter(r => r.grupo === g).length;
-        const shortTag = g === 'Oficina' ? '🏢' : g.replace('Grupo ', 'G');
+        const isLastOdd = idx === mainGroups.length - 1;
         return `
           <button type="button" onclick="window.__filterByGroupCard('${esc(g)}')"
-                  class="p-3 rounded-2xl border text-left transition cursor-pointer flex items-center justify-between ${
+                  class="${isLastOdd ? 'col-span-2 sm:col-span-1' : ''} p-2.5 sm:p-3 rounded-2xl border text-center transition cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                     active
                       ? 'bg-slate-900 text-white border-slate-900 shadow-md'
                       : 'bg-white hover:bg-emerald-50/60 border-slate-200 text-slate-900'
                   }">
-            <div>
-              <p class="text-[11px] font-extrabold uppercase tracking-wider ${active ? 'text-emerald-300' : 'text-slate-400'}">${esc(g)}</p>
-              <p class="font-display text-2xl font-extrabold tabular-nums mt-0.5">${c}</p>
-              <p class="text-[11px] ${active ? 'text-slate-300' : 'text-emerald-700'} font-bold">trabajaron (${totalInG} total)</p>
-            </div>
-            <span class="w-9 h-9 rounded-xl ${active ? 'bg-white/15 text-emerald-300' : 'bg-emerald-100 text-emerald-800'} font-extrabold text-sm flex items-center justify-center">
-              ${shortTag}
-            </span>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider ${active ? 'text-emerald-300' : 'text-slate-500'}">${g === 'Oficina' ? '🏢 Oficina' : esc(g)}</p>
+            <p class="font-display text-2xl font-extrabold tabular-nums leading-tight">${c}</p>
+            <p class="text-[10px] ${active ? 'text-slate-300' : 'text-emerald-700'} font-bold">trabajaron (${totalInG} total)</p>
           </button>
         `;
       }).join('');
@@ -2018,8 +2006,8 @@
 
         blocks.push(`
           <div class="rounded-2xl bg-white border-2 ${borderColor} shadow-xs overflow-hidden">
-            <div class="${headerBg} px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
+            <div class="${headerBg} px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+              <div class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5">
                 <span class="px-3 py-1 rounded-xl ${badgeColor} text-xs sm:text-sm font-extrabold shadow-xs">
                   ${esc(gName)}
                 </span>
@@ -2027,18 +2015,18 @@
                   ${items.length} integrante${items.length === 1 ? '' : 's'} ${isNuevosSection ? 'NUEVOS (Recuperan Horas)' : (isSiSection ? 'que SÍ trabajaron' : 'que NO trabajaron')}
                 </span>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 no-print">
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-1.5 w-full sm:w-auto no-print">
                 <button type="button" onclick="window.__markGroupActiveDate('${esc(gName)}', ${modeArg})"
-                        class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer">
+                        class="col-span-2 sm:col-span-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center">
                   ✓ Marcar ${esc(state.activeDateCode.slice(0, 5))} a ${esc(gName)}
                 </button>
                 <button type="button" onclick="window.__removeEntireGroup('${esc(gName)}', ${modeArg})"
-                        class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 text-[11px] sm:text-xs font-extrabold transition cursor-pointer">
-                  🗑 ${isNuevosSection ? `Quitar ${esc(gName)}` : `Eliminar ${esc(gName)}`} (${items.length})
+                        class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 text-[11px] sm:text-xs font-extrabold transition cursor-pointer flex items-center justify-center">
+                  🗑 ${isNuevosSection ? `Quitar ${esc(gName)}` : `Eliminar`} (${items.length})
                 </button>
                 <button type="button" onclick="window.__downloadGroupPdf('${esc(gName)}', ${modeArg})"
-                        class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1">
-                  <span>📄 PDF ${esc(gName)} (${items.length})</span>
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                  <span>📄 PDF (${items.length})</span>
                 </button>
               </div>
             </div>
@@ -2079,24 +2067,25 @@
     };
 
     function syncViewButtonsUi() {
+      const baseCls = 'view-btn h-9 px-2.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-extrabold cursor-pointer flex items-center justify-center text-center';
       document.querySelectorAll('.view-btn').forEach(b => {
         const active = b.dataset.view === state.view;
         if (b.dataset.view === 'si') {
           b.className = active
-            ? 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs cursor-pointer'
-            : 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-300 cursor-pointer';
+            ? `${baseCls} bg-emerald-600 text-white shadow-xs`
+            : `${baseCls} bg-emerald-50 text-emerald-900 border border-emerald-300`;
         } else if (b.dataset.view === 'no') {
           b.className = active
-            ? 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white shadow-xs cursor-pointer'
-            : 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-900 border border-rose-300 cursor-pointer';
+            ? `${baseCls} bg-rose-600 text-white shadow-xs`
+            : `${baseCls} bg-rose-50 text-rose-900 border border-rose-300`;
         } else if (b.dataset.view === 'nuevos') {
           b.className = active
-            ? 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs cursor-pointer'
-            : 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-indigo-50 text-indigo-900 border border-indigo-300 cursor-pointer';
+            ? `${baseCls} bg-indigo-600 text-white shadow-xs`
+            : `${baseCls} bg-indigo-50 text-indigo-900 border border-indigo-300`;
         } else {
           b.className = active
-            ? 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs cursor-pointer'
-            : 'view-btn shrink-0 h-10 px-3.5 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 cursor-pointer';
+            ? `${baseCls} bg-slate-900 text-white shadow-xs`
+            : `${baseCls} bg-white text-slate-700 border border-slate-200`;
         }
       });
     }
