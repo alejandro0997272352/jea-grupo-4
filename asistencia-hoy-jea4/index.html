@@ -285,7 +285,7 @@
           <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Distribución por Grupos — Personas que SÍ Trabajaron Hoy (64)</span>
           <span class="text-xs font-bold text-emerald-700">Haz clic en cualquier grupo para filtrarlo</span>
         </div>
-        <div id="groupSummaryCards" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5"></div>
+        <div id="groupSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
       </div>
 
       <!-- Píldoras de Filtros de Detalle (Copiadas de la página de 3 usuarios: Cumplimiento, Horario Mañana/Tarde, Con Asistencia) -->
@@ -447,6 +447,7 @@
             <option value="Grupo 4">Grupo 4</option>
             <option value="Grupo 5">Grupo 5</option>
             <option value="Grupo 6">Grupo 6</option>
+            <option value="Oficina">Oficina</option>
           </select>
         </div>
       </div>
@@ -708,7 +709,7 @@
     const AUTH_STORAGE_KEY = 'jea4_asistencia_hoy_auth_alejandro_v1';
     const NTFY_TOPIC_URL = 'https://ntfy.sh/jea_mit_asistencia_hoy_alejandro_v1';
     const CLIENT_ID = 'alejo_' + Math.random().toString(36).slice(2, 9);
-    const GROUP_ORDER = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Sin grupo'];
+    const GROUP_ORDER = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Oficina', 'Sin grupo'];
 
     // Único Administrador autorizado en esta página: ALEJANDRO
     const SOLE_ADMIN = {
@@ -1363,7 +1364,7 @@
     };
 
     function renderGroupSummaryCards(allSi) {
-      const mainGroups = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6'];
+      const mainGroups = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Oficina'];
       const counts = {};
       mainGroups.forEach(g => counts[g] = 0);
       allSi.forEach(r => {
@@ -1374,6 +1375,7 @@
         const active = state.groupFilter === g;
         const c = counts[g] || 0;
         const totalInG = getActiveRecords().filter(r => r.grupo === g).length;
+        const shortTag = g === 'Oficina' ? '🏢' : g.replace('Grupo ', 'G');
         return `
           <button type="button" onclick="window.__filterByGroupCard('${esc(g)}')"
                   class="p-3 rounded-2xl border text-left transition cursor-pointer flex items-center justify-between ${
@@ -1387,7 +1389,7 @@
               <p class="text-[11px] ${active ? 'text-slate-300' : 'text-emerald-700'} font-bold">trabajaron (${totalInG} total)</p>
             </div>
             <span class="w-9 h-9 rounded-xl ${active ? 'bg-white/15 text-emerald-300' : 'bg-emerald-100 text-emerald-800'} font-extrabold text-sm flex items-center justify-center">
-              ${g.replace('Grupo ', 'G')}
+              ${shortTag}
             </span>
           </button>
         `;
@@ -1465,9 +1467,9 @@
 
       const pills = [
         { key: 'ALL', label: `Todos los Grupos (${counts.ALL})` },
-        ...GROUP_ORDER.filter(g => counts[g] > 0 || ['Grupo 1','Grupo 2','Grupo 3','Grupo 4','Grupo 5','Grupo 6'].includes(g)).map(g => ({
+        ...GROUP_ORDER.filter(g => counts[g] > 0 || ['Grupo 1','Grupo 2','Grupo 3','Grupo 4','Grupo 5','Grupo 6','Oficina'].includes(g)).map(g => ({
           key: g,
-          label: `${g} (${counts[g] || 0})`
+          label: `${g === 'Oficina' ? '🏢 Oficina' : g} (${counts[g] || 0})`
         }))
       ];
 
@@ -2111,7 +2113,7 @@
       XLSX.utils.book_append_sheet(wb, wsNo, `NO_TRABAJARON (${allNo.length})`);
 
       // Hojas individuales por cada grupo de quienes sí trabajaron hoy
-      ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6'].forEach(g => {
+      ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Oficina'].forEach(g => {
         const gList = allSi.filter(r => r.grupo === g);
         if (gList.length) {
           const wsG = XLSX.utils.json_to_sheet(fmt(gList, 'SÍ TRABAJÓ HOY (X)'));
