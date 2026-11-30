@@ -123,13 +123,13 @@
 
       <!-- Cuerpo cristal claro combinado -->
       <div class="px-6 py-5 space-y-3 bg-white/70">
-        <p class="text-xs sm:text-sm text-slate-700 font-bold">
+        <p id="splashSubtitle" class="text-xs sm:text-sm text-slate-700 font-bold">
           Control Diario de Asistencia · Grupo 4
         </p>
         <div class="w-full h-2 rounded-full bg-slate-200/90 overflow-hidden">
-          <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 splash-progress"></div>
+          <div id="splashProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 splash-progress"></div>
         </div>
-        <p class="text-[11px] font-extrabold text-emerald-700 tracking-wide">Preparando registros guardados…</p>
+        <p id="splashStatus" class="text-[11px] font-extrabold text-emerald-700 tracking-wide">Preparando registros guardados…</p>
       </div>
     </div>
   </div>
@@ -1670,6 +1670,32 @@
       });
     });
 
+    let splashTimerA = null;
+    let splashTimerB = null;
+    function showTransitionSplash(title, subtitle, statusText, onDone) {
+      const sp = $('welcomeSplash');
+      const bar = $('splashProgressBar');
+      if (!sp) { if (onDone) onDone(); return; }
+      clearTimeout(splashTimerA);
+      clearTimeout(splashTimerB);
+      $('splashTitle').textContent = title;
+      if ($('splashSubtitle')) $('splashSubtitle').textContent = subtitle;
+      if ($('splashStatus')) $('splashStatus').textContent = statusText;
+      sp.classList.remove('hidden', 'splash-hide');
+      if (bar) {
+        bar.classList.remove('splash-progress');
+        void bar.offsetWidth;
+        bar.classList.add('splash-progress');
+      }
+      splashTimerA = setTimeout(() => {
+        sp.classList.add('splash-hide');
+        splashTimerB = setTimeout(() => {
+          sp.classList.add('hidden');
+          if (onDone) onDone();
+        }, 900);
+      }, 3500);
+    }
+
     window.__submitAdminLogin = () => {
       const u = norm($('loginUsername').value);
       const p = ($('loginPassword').value || '').replace(/\s+/g, '').toLowerCase();
@@ -1683,19 +1709,28 @@
         $('loginPassword').value = '';
         updateAuthUI();
         render();
-        showToast(`👋 ¡Bienvenid@, ${entry.display}!`);
+        showTransitionSplash(
+          `¡Bienvenid@, ${entry.display}!`,
+          'Control Diario de Asistencia · Grupo 4',
+          'Cargando tu espacio de trabajo…'
+        );
       } else {
         $('loginErrorMsg').classList.remove('hidden');
       }
     };
 
     function logoutAdmin() {
+      const prevUser = state.adminUser || 'Admin';
       state.isAdmin = false;
       state.adminUser = '';
       try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
       updateAuthUI();
-      showToast('🚪 Sesión cerrada');
-      openAuthModal();
+      showTransitionSplash(
+        `¡Adiós, ${prevUser}!`,
+        'Sesión cerrada correctamente',
+        'Volviendo al inicio de sesión…',
+        () => openAuthModal()
+      );
     }
 
     $('btnAuthHeader').addEventListener('click', () => {
@@ -1825,25 +1860,23 @@
       btn.addEventListener('click', () => { state.view = btn.dataset.view; syncViewButtonsUi(); render(); });
     });
 
-    if (state.isAdmin && state.adminUser) {
-      $('splashTitle').textContent = `¡BIENVENID@, ${state.adminUser.toUpperCase()}!`;
-    }
     updateAuthUI();
     populateMembersDatalist();
     render();
     fetchCloudState(false);
 
-    // Transición desvanecida elegante de bienvenida (3.5s)
-    setTimeout(() => {
+    // Al abrir: si ya inició sesión muestra su bienvenida (3.5s); si no, abre el login directo
+    if (state.isAdmin && state.adminUser) {
+      showTransitionSplash(
+        `¡Bienvenid@, ${state.adminUser}!`,
+        'Control Diario de Asistencia · Grupo 4',
+        'Preparando registros guardados…'
+      );
+    } else {
       const sp = $('welcomeSplash');
-      if (sp) {
-        sp.classList.add('splash-hide');
-        setTimeout(() => { sp.classList.add('hidden'); }, 900);
-      }
-      if (!state.isAdmin) {
-        setTimeout(() => openAuthModal(), 350);
-      }
-    }, 3500);
+      if (sp) sp.classList.add('hidden');
+      openAuthModal();
+    }
 
     // Sincronización con jitter anti-colapso cuando hay muchos usuarios conectados
     const pollDelay = 15000 + Math.floor(Math.random() * 4000);
