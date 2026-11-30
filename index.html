@@ -266,6 +266,20 @@
       </button>
     </section>
 
+    <!-- Sección Búsqueda Global (Cuando se escribe en el buscador) -->
+    <section id="sectionGlobalSearch" class="hidden space-y-3">
+      <div class="rounded-3xl bg-white border-2 border-slate-800 shadow-sm overflow-hidden">
+        <div class="dark-liquid-header text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <div>
+            <h2 class="font-display text-base sm:text-xl font-extrabold">🔍 BÚSQUEDA EN GENERAL (<span id="headerCountGlobal">0</span>)</h2>
+            <p class="text-[11px] text-slate-300 font-semibold">Mostrando coincidencias de todos los grupos y estados</p>
+          </div>
+          <button id="btnClearSearchBanner" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer no-print">✕ Limpiar búsqueda</button>
+        </div>
+        <div id="containerGlobalGroups" class="p-3 sm:p-4 space-y-4 bg-slate-50/60"></div>
+      </div>
+    </section>
+
     <!-- Sección Nuevos -->
     <section id="sectionNuevosTrabajaron" class="hidden space-y-3">
       <div class="rounded-3xl bg-white border-2 border-indigo-400 shadow-sm overflow-hidden">
@@ -304,7 +318,33 @@
             <button id="btnDownloadPdfNoSection" type="button" class="h-8 px-3 rounded-xl bg-white text-rose-900 text-xs font-extrabold cursor-pointer">📄 PDF No</button>
           </div>
         </div>
+        <div class="px-3 sm:px-4 pt-3 pb-1 bg-slate-50/50 border-b border-rose-100 flex flex-wrap items-center justify-center sm:justify-start gap-1.5 no-print" id="noSubFilterBar">
+          <button type="button" data-nosub="all" class="no-sub-btn h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-slate-900 text-white">
+            Todos (<span id="noSubCountAll">105</span>)
+          </button>
+          <button type="button" data-nosub="prev" class="no-sub-btn h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-amber-50 text-amber-900 border border-amber-300">
+            📅 Con días anteriores (<span id="noSubCountPrev">14</span>)
+          </button>
+          <button type="button" data-nosub="zero" class="no-sub-btn h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-white text-slate-700 border border-slate-200">
+            ⏳ Sin asistencias / 0 días (<span id="noSubCountZero">91</span>)
+          </button>
+        </div>
         <div id="containerNoGroups" class="p-3 sm:p-4 space-y-4 bg-slate-50/50"></div>
+      </div>
+    </section>
+
+    <!-- Respaldo de Seguridad (.json) -->
+    <section class="rounded-2xl bg-white/80 border border-slate-200 p-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left no-print">
+      <div>
+        <p class="text-xs font-extrabold text-slate-800">💾 Respaldo de Seguridad (.json)</p>
+        <p class="text-[11px] text-slate-500 font-semibold">Guarda o restaura una copia local de todas las asistencias y notas</p>
+      </div>
+      <div class="flex items-center justify-center gap-2 shrink-0">
+        <button id="btnExportBackupJson" type="button" class="h-8 px-3 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold cursor-pointer">⬇ Exportar .json</button>
+        <label class="h-8 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] font-extrabold cursor-pointer inline-flex items-center">
+          ⬆ Restaurar .json
+          <input id="inputImportBackupJson" type="file" accept=".json,application/json" class="hidden" />
+        </label>
       </div>
     </section>
   </main>
@@ -446,6 +486,7 @@
       openCalKeys: new Set(),
       openFichaKeys: new Set(),
       view: 'si',
+      noSubFilter: 'all',
       groupFilter: 'ALL',
       search: ''
     };
@@ -484,7 +525,7 @@
 
     function buildCloudSnap() {
       const initMap = new Map(INITIAL_DATA.map(r => [`${r.nroHoja}|${r.name}`, r]));
-      const grpOv = {}, shOv = {}, thOv = {}, attOv = {}, customRecs = [], nuevosKeys = [];
+      const grpOv = {}, shOv = {}, thOv = {}, attOv = {}, notaOv = {}, customRecs = [], nuevosKeys = [];
       state.records.forEach(r => {
         const sk = String(r.nroHoja);
         const orig = initMap.get(recKey(r));
@@ -495,6 +536,7 @@
           if ((r.horario || 'manana') !== (orig.horario || 'manana')) shOv[sk] = r.horario;
           if (Boolean(r.trabajoHoy) !== Boolean(orig.trabajoHoy)) thOv[sk] = r.trabajoHoy ? 1 : 0;
         }
+        if (r.nota) notaOv[sk] = r.nota;
         if (r.esNuevo) nuevosKeys.push(sk);
         const curArr = [...getPersonDaysSet(r)].sort((a, b) => a - b);
         const origArr = orig && Array.isArray(orig.attDays) ? orig.attDays : [];
@@ -506,7 +548,7 @@
         type: 'jea4_snap_v5',
         ts: Date.now(),
         clientId: CLIENT_ID,
-        grpOv, shOv, thOv, nuevosKeys, customRecs, attOv,
+        grpOv, shOv, thOv, notaOv, nuevosKeys, customRecs, attOv,
         removed: state.removedStack
       };
     }
@@ -527,6 +569,9 @@
       if (snap.grpOv) Object.entries(snap.grpOv).forEach(([sk, g]) => { if (byShort.get(sk)) byShort.get(sk).grupo = g; });
       if (snap.shOv) Object.entries(snap.shOv).forEach(([sk, s]) => { if (byShort.get(sk)) byShort.get(sk).horario = s; });
       if (snap.thOv) Object.entries(snap.thOv).forEach(([sk, t]) => { if (byShort.get(sk)) byShort.get(sk).trabajoHoy = Boolean(t); });
+      if (snap.notaOv) {
+        state.records.forEach(r => { r.nota = snap.notaOv[String(r.nroHoja)] || ''; });
+      }
       if (Array.isArray(snap.nuevosKeys)) {
         const ns = new Set(snap.nuevosKeys.map(String));
         state.records.forEach(r => { r.esNuevo = ns.has(String(r.nroHoja)); });
@@ -621,12 +666,13 @@
       const q = norm(state.search);
       const active = getActiveRecords();
       const byGroup = (r) => state.groupFilter === 'ALL' || (r.grupo || 'Sin grupo') === state.groupFilter;
-      const bySearch = (r) => !q || norm(r.name).includes(q) || norm(r.id).includes(q) || norm(r.grupo).includes(q);
+      const bySearch = (r) => !q || norm(r.name).includes(q) || norm(r.id).includes(q) || norm(r.grupo).includes(q) || norm(r.nota).includes(q);
       const allSi = active.filter(r => getPersonDaysSet(r).has(state.activeIdx));
       const allNo = active.filter(r => !getPersonDaysSet(r).has(state.activeIdx));
       const allNuevos = active.filter(r => r.esNuevo);
+      const globalMatches = q ? active.filter(bySearch) : [];
       return {
-        active, allSi, allNo, allNuevos,
+        active, allSi, allNo, allNuevos, globalMatches,
         si: allSi.filter(r => byGroup(r) && bySearch(r)),
         no: allNo.filter(r => byGroup(r) && bySearch(r)),
         nuevos: allNuevos.filter(r => byGroup(r) && bySearch(r)),
@@ -760,6 +806,16 @@
       if (rec) showToast(`Eliminado: ${rec.name}`);
     };
 
+    window.__saveNota = (key, val) => {
+      if (!requireAdmin()) return;
+      const rec = state.records.find(r => recKey(r) === key);
+      if (!rec) return;
+      rec.nota = String(val || '').trim();
+      saveState();
+      render();
+      showToast(rec.nota ? '📝 Nota guardada' : '📝 Nota eliminada');
+    };
+
     window.__markGroupActiveDate = (gName, sectionMode) => {
       if (!requireAdmin()) return;
       const dayObj = getDayObj(state.activeIdx);
@@ -767,8 +823,8 @@
         showToast('🔒 No puedes marcar un día futuro');
         return;
       }
-      const { si, no, nuevos } = getFilteredData();
-      const pool = sectionMode === 'nuevos' ? nuevos : (sectionMode ? si : no);
+      const { si, no, nuevos, globalMatches } = getFilteredData();
+      const pool = sectionMode === 'global' ? globalMatches : (sectionMode === 'nuevos' ? nuevos : (sectionMode ? si : no));
       const list = pool.filter(r => (r.grupo || 'Sin grupo') === gName);
       if (!list.length) return;
       list.forEach(r => {
@@ -889,6 +945,7 @@
     }
 
     function buildGroupBlocks(list, q, sectionMode) {
+      const isGlobal = sectionMode === 'global';
       const isNuevos = sectionMode === 'nuevos';
       const isSi = sectionMode === true;
       if (!list.length) {
@@ -906,10 +963,10 @@
       for (const [gName, items] of byG.entries()) {
         if (!items.length) continue;
         items.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-        const badgeColor = isNuevos ? 'bg-indigo-600 text-white' : (isSi ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
-        const borderColor = isNuevos ? 'border-indigo-300' : (isSi ? 'border-emerald-300' : 'border-rose-200');
-        const headerBg = isNuevos ? 'bg-indigo-50 border-b border-indigo-200' : (isSi ? 'bg-emerald-50 border-b border-emerald-200' : 'bg-rose-50 border-b border-rose-200');
-        const modeArg = isNuevos ? `'nuevos'` : (isSi ? 'true' : 'false');
+        const badgeColor = isGlobal ? 'bg-slate-800 text-white' : (isNuevos ? 'bg-indigo-600 text-white' : (isSi ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'));
+        const borderColor = isGlobal ? 'border-slate-300' : (isNuevos ? 'border-indigo-300' : (isSi ? 'border-emerald-300' : 'border-rose-200'));
+        const headerBg = isGlobal ? 'bg-slate-100 border-b border-slate-200' : (isNuevos ? 'bg-indigo-50 border-b border-indigo-200' : (isSi ? 'bg-emerald-50 border-b border-emerald-200' : 'bg-rose-50 border-b border-rose-200'));
+        const modeArg = isGlobal ? `'global'` : (isNuevos ? `'nuevos'` : (isSi ? 'true' : 'false'));
         const curDay = getDayObj(state.activeIdx);
 
         const cardsHtml = items.map((r, idx) => {
@@ -922,6 +979,15 @@
           const isFichaOpen = state.openFichaKeys.has(rawK);
           const cumplido = norm(r.c1) === 'cumplido';
           const isTarde = r.horario === 'tarde';
+          const globalStatusBadge = isGlobal
+            ? (hasCur
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">✅ Trabajó (${esc(curDay.shortCode)})</span>`
+                : (totalAtt > 0
+                    ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">📅 ${totalAtt} días ant.</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[10px] font-extrabold">❌ Sin asist.</span>`))
+            : (!isSi && !isNuevos && totalAtt > 0
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">📅 ${totalAtt} días ant.</span>`
+                : '');
 
           const calHtml = isCalOpen ? `
             <div class="mt-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -955,12 +1021,19 @@
           ` : '';
 
           const fichaHtml = isFichaOpen ? `
-            <div class="mt-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] space-y-1">
+            <div class="mt-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] space-y-1.5">
               <p><strong>Correo:</strong> ${esc(r.email || 'No registrado')}</p>
               <p><strong>Cumplimiento:</strong> ${esc(r.c1 || '—')} ${r.com1 ? `(${esc(r.com1)})` : ''}</p>
               <p><strong>Supervisor:</strong> ${esc(r.supervisor || 'AGUACHELA PAUCAR EDISON ADRIAN')}</p>
+              <div class="pt-1 flex items-center gap-1.5">
+                <input type="text" value="${esc(r.nota || '')}" placeholder="📝 Nota rápida (ej: Permiso médico)..."
+                       onchange="window.__saveNota('${rk}', this.value)"
+                       class="flex-1 h-8 px-2.5 rounded-lg bg-white border border-slate-300 focus:border-amber-500 text-[11px] font-semibold text-slate-900 outline-none" />
+              </div>
             </div>
           ` : '';
+
+          const toggleDayBtnIsSi = isGlobal ? hasCur : isSi;
 
           return `
             <div class="p-3 bg-white space-y-2">
@@ -979,6 +1052,7 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-1.5">
+                ${globalStatusBadge}
                 ${r.esNuevo ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300 text-[10px] font-extrabold">🆕 NUEVO</span>` : ''}
                 <button type="button" onclick="window.__toggleFicha('${rk}')"
                         class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold cursor-pointer ${
@@ -991,6 +1065,12 @@
                           isTarde ? 'bg-indigo-50 text-indigo-800 border-indigo-200' : 'bg-sky-50 text-sky-800 border-sky-200'
                         }">
                   ${isTarde ? '🌤️ Tarde' : '☀️ Mañana'}
+                </button>
+                <button type="button" onclick="window.__toggleFicha('${rk}')"
+                        class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold cursor-pointer ${
+                          r.nota ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-slate-50 text-slate-600 border-slate-200'
+                        }">
+                  ${r.nota ? `📝 ${esc(r.nota)}` : '📝 + Nota'}
                 </button>
               </div>
 
@@ -1023,9 +1103,9 @@
                 ${!isNuevos ? `
                 <button type="button" onclick="window.__toggleTrabajoHoy('${rk}')"
                         class="flex-1 py-1.5 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${
-                          isSi ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                          toggleDayBtnIsSi ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
                         }">
-                  ${isSi ? 'Pasar a No trabajó' : '✓ Sí trabajó'}
+                  ${toggleDayBtnIsSi ? 'Pasar a No trabajó' : '✓ Sí trabajó'}
                 </button>` : ''}
                 <button type="button" onclick="window.__removePerson('${rk}')"
                         class="py-1.5 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold cursor-pointer">
@@ -1045,14 +1125,18 @@
                 <span class="px-2.5 py-0.5 rounded-xl ${badgeColor} text-xs font-extrabold">${esc(gName)}</span>
                 <span class="text-xs font-extrabold text-slate-800">${items.length} integrantes</span>
               </div>
-              <div class="grid grid-cols-2 sm:flex gap-1.5 no-print">
+              <div class="grid grid-cols-3 sm:flex gap-1.5 no-print">
                 <button type="button" onclick="window.__markGroupActiveDate('${esc(gName)}', ${modeArg})"
                         class="px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold cursor-pointer">
-                  ✓ Marcar ${esc(curDay.shortCode)}
+                  ✓ ${esc(curDay.shortCode)}
                 </button>
                 <button type="button" onclick="window.__downloadGroupPdf('${esc(gName)}', ${modeArg})"
                         class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[11px] font-extrabold cursor-pointer">
                   📄 PDF (${items.length})
+                </button>
+                <button type="button" onclick="window.__downloadSignaturePdf('${esc(gName)}', ${modeArg})"
+                        class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-extrabold cursor-pointer">
+                  ✍️ Firmas
                 </button>
               </div>
             </div>
@@ -1082,7 +1166,7 @@
     }
 
     function render() {
-      const { active, allSi, allNo, allNuevos, si, no, nuevos, q } = getFilteredData();
+      const { active, allSi, allNo, allNuevos, globalMatches, si, no, nuevos, q } = getFilteredData();
       const total = active.length || 1;
       $('kpiTotal').textContent = active.length;
       $('kpiSi').textContent = allSi.length;
@@ -1097,6 +1181,7 @@
       $('headerCountSi').textContent = si.length;
       $('headerCountNo').textContent = no.length;
       $('headerCountNuevos').textContent = nuevos.length;
+      $('headerCountGlobal').textContent = globalMatches.length;
 
       $('btnClearSearch').classList.toggle('hidden', !state.search);
       $('btnClearSearch').classList.toggle('flex', !!state.search);
@@ -1115,13 +1200,37 @@
       renderDatesStrip(state.view === 'si' ? allSi : (state.view === 'no' ? allNo : (state.view === 'nuevos' ? allNuevos : active)));
       renderGroupFilterBar(allSi, allNo, allNuevos);
 
-      $('sectionSiTrabajaron').classList.toggle('hidden', !(state.view === 'si' || state.view === 'both'));
-      $('sectionNuevosTrabajaron').classList.toggle('hidden', !(state.view === 'nuevos' || state.view === 'both'));
-      $('sectionNoTrabajaron').classList.toggle('hidden', !(state.view === 'no' || state.view === 'both'));
+      const isSearching = q.length > 0;
+      $('sectionGlobalSearch').classList.toggle('hidden', !isSearching);
+      $('sectionSiTrabajaron').classList.toggle('hidden', isSearching || !(state.view === 'si' || state.view === 'both'));
+      $('sectionNuevosTrabajaron').classList.toggle('hidden', isSearching || !(state.view === 'nuevos' || state.view === 'both'));
+      $('sectionNoTrabajaron').classList.toggle('hidden', isSearching || !(state.view === 'no' || state.view === 'both'));
 
-      $('containerSiGroups').innerHTML = buildGroupBlocks(si, q, true);
-      $('containerNuevosGroups').innerHTML = buildGroupBlocks(nuevos, q, 'nuevos');
-      $('containerNoGroups').innerHTML = buildGroupBlocks(no, q, false);
+      if (isSearching) {
+        $('containerGlobalGroups').innerHTML = buildGroupBlocks(globalMatches, q, 'global');
+      } else {
+        const noPrev = no.filter(r => getPersonDaysSet(r).size > 0);
+        const noZero = no.filter(r => getPersonDaysSet(r).size === 0);
+        $('noSubCountAll').textContent = no.length;
+        $('noSubCountPrev').textContent = noPrev.length;
+        $('noSubCountZero').textContent = noZero.length;
+        document.querySelectorAll('.no-sub-btn').forEach(btn => {
+          const activeSub = btn.dataset.nosub === state.noSubFilter;
+          const baseSub = 'no-sub-btn h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer';
+          if (btn.dataset.nosub === 'prev') {
+            btn.className = activeSub ? `${baseSub} bg-amber-600 text-white` : `${baseSub} bg-amber-50 text-amber-900 border border-amber-300`;
+          } else if (btn.dataset.nosub === 'zero') {
+            btn.className = activeSub ? `${baseSub} bg-rose-600 text-white` : `${baseSub} bg-white text-slate-700 border border-slate-200`;
+          } else {
+            btn.className = activeSub ? `${baseSub} bg-slate-900 text-white` : `${baseSub} bg-white text-slate-700 border border-slate-200`;
+          }
+        });
+        const noToRender = state.noSubFilter === 'prev' ? noPrev : (state.noSubFilter === 'zero' ? noZero : no);
+
+        $('containerSiGroups').innerHTML = buildGroupBlocks(si, q, true);
+        $('containerNuevosGroups').innerHTML = buildGroupBlocks(nuevos, q, 'nuevos');
+        $('containerNoGroups').innerHTML = buildGroupBlocks(noToRender, q, false);
+      }
     }
 
     function generateOfficialPdf(mode, specificGroup = null) {
@@ -1129,7 +1238,8 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const active = getActiveRecords();
-      const allSi = active.filter(r => getPersonDaysSet(r).has(state.activeIdx) && (!specificGroup || r.grupo === specificGroup));
+      const unlockedCount = WORKDAYS.filter(w => !isDateLocked(w)).length || 1;
+      const allSi = active.filter(r => getPersonDaysSet(r).has(state.activeIdx) && (!specificGroup || (r.grupo || 'Sin grupo') === specificGroup));
       const allNo = active.filter(r => !getPersonDaysSet(r).has(state.activeIdx) && (!specificGroup || (r.grupo || 'Sin grupo') === specificGroup));
       const allNuevos = active.filter(r => r.esNuevo && (!specificGroup || (r.grupo || 'Sin grupo') === specificGroup));
       let y = 14;
@@ -1143,6 +1253,36 @@
         doc.text(title, 16, y + 11.5);
         y += 22;
       }
+
+      function addGroupSummaryBox() {
+        if (specificGroup) return;
+        const rows = GROUP_ORDER.map(g => {
+          const gAll = active.filter(r => (r.grupo || 'Sin grupo') === g);
+          if (!gAll.length) return null;
+          const gSi = gAll.filter(r => getPersonDaysSet(r).has(state.activeIdx)).length;
+          const gNo = gAll.length - gSi;
+          const gNue = gAll.filter(r => r.esNuevo).length;
+          return [g, String(gSi), String(gNo), String(gNue), String(gAll.length)];
+        }).filter(Boolean);
+        if (!rows.length) return;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`RESUMEN POR GRUPOS · ${getDayObj(state.activeIdx).label}`, 14, y + 2);
+        y += 4;
+        doc.autoTable({
+          startY: y,
+          margin: { left: 12, right: 12 },
+          head: [['Grupo', 'Trabajaron', 'No Trabajaron', 'Nuevos', 'Total']],
+          body: rows,
+          theme: 'grid',
+          styles: { fontSize: 7.5, cellPadding: 1.5, halign: 'center' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+          headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255] }
+        });
+        y = doc.lastAutoTable.finalY + 6;
+      }
+
       function renderGroupsPdf(list, label, headColor) {
         GROUP_ORDER.forEach(g => {
           const items = list.filter(r => (r.grupo || 'Sin grupo') === g).sort((a, b) => a.name.localeCompare(b.name, 'es'));
@@ -1156,10 +1296,16 @@
           doc.autoTable({
             startY: y,
             margin: { left: 12, right: 12 },
-            head: [['N°', 'Apellidos y Nombres', 'Cédula', 'Grupo', 'Asistencias (04 Nov–31 Dic)', 'Estado']],
-            body: items.map((r, i) => [String(i + 1), r.name, r.id || '—', r.grupo || 'Sin grupo', `${getPersonDaysSet(r).size}/${TOTAL_DAYS} días`, label]),
+            head: [['N°', 'Apellidos y Nombres', 'Cédula', 'Grupo', 'Asist. / Faltas', 'Estado / Nota']],
+            body: items.map((r, i) => {
+              const days = getPersonDaysSet(r).size;
+              const pct = Math.round((days / unlockedCount) * 100);
+              const faltas = Math.max(0, unlockedCount - days);
+              const stText = r.nota ? `${label} (${r.nota})` : label;
+              return [String(i + 1), r.name, r.id || '—', r.grupo || 'Sin grupo', `${days}/${TOTAL_DAYS} (${pct}% · ${faltas}f)`, stText];
+            }),
             theme: 'grid',
-            styles: { fontSize: 8, cellPadding: 1.8 },
+            styles: { fontSize: 7.8, cellPadding: 1.8 },
             headStyles: { fillColor: headColor, textColor: [255, 255, 255] }
           });
           y = doc.lastAutoTable.finalY + 6;
@@ -1168,19 +1314,23 @@
 
       if (mode === 'si') {
         addHdr(`PERSONAS QUE TRABAJARON (${allSi.length})`, [5, 150, 105]);
+        addGroupSummaryBox();
         renderGroupsPdf(allSi, 'ASISTIÓ', [5, 150, 105]);
         doc.save(`PDF_TRABAJARON_${allSi.length}.pdf`);
       } else if (mode === 'nuevos') {
         if (!allNuevos.length) return showToast('No hay personas en Nuevos');
         addHdr(`NUEVOS · RECUPERAN HORAS (${allNuevos.length})`, [79, 70, 229]);
+        addGroupSummaryBox();
         renderGroupsPdf(allNuevos, 'NUEVO', [79, 70, 229]);
         doc.save(`PDF_NUEVOS_${allNuevos.length}.pdf`);
       } else if (mode === 'no') {
         addHdr(`NO HAN TRABAJADO (${allNo.length})`, [225, 29, 72]);
+        addGroupSummaryBox();
         renderGroupsPdf(allNo, 'SIN ASISTENCIA', [225, 29, 72]);
         doc.save(`PDF_NO_TRABAJARON_${allNo.length}.pdf`);
       } else {
         addHdr(`REPORTE GENERAL JEA 4 (${allSi.length} SÍ / ${allNo.length} NO)`, [15, 23, 42]);
+        addGroupSummaryBox();
         renderGroupsPdf(allSi, 'ASISTIÓ', [5, 150, 105]);
         doc.addPage(); y = 14;
         addHdr(`NO HAN TRABAJADO (${allNo.length})`, [225, 29, 72]);
@@ -1191,7 +1341,39 @@
     }
 
     window.__downloadGroupPdf = (gName, sectionMode) => {
-      generateOfficialPdf(sectionMode === 'nuevos' ? 'nuevos' : (sectionMode ? 'si' : 'no'), gName);
+      generateOfficialPdf(sectionMode === 'global' ? 'both' : (sectionMode === 'nuevos' ? 'nuevos' : (sectionMode ? 'si' : 'no')), gName);
+    };
+
+    window.__downloadSignaturePdf = (gName, sectionMode) => {
+      if (!window.jspdf || !window.jspdf.jsPDF) return window.print();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const { si, no, nuevos, globalMatches } = getFilteredData();
+      const pool = sectionMode === 'global' ? globalMatches : (sectionMode === 'nuevos' ? nuevos : (sectionMode ? si : no));
+      const items = pool.filter(r => (r.grupo || 'Sin grupo') === gName).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      if (!items.length) return showToast('Sin integrantes para hoja de firmas');
+
+      doc.setFillColor(30, 41, 59);
+      doc.rect(12, 12, 186, 18, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(`HOJA DE FIRMAS · ${gName.toUpperCase()} (${items.length})`, 16, 21);
+      doc.setFontSize(8.5);
+      doc.text(`Fecha: ${getDayObj(state.activeIdx).label} · Jóvenes en Acción 4`, 16, 26.5);
+
+      doc.autoTable({
+        startY: 34,
+        margin: { left: 12, right: 12 },
+        head: [['N°', 'Apellidos y Nombres', 'Cédula', 'Asist.', 'Firma']],
+        body: items.map((r, i) => [String(i + 1), r.name, r.id || '—', `${getPersonDaysSet(r).size}/${TOTAL_DAYS}`, '']),
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.2, minCellHeight: 9.5, valign: 'middle' },
+        columnStyles: { 0: { cellWidth: 10 }, 2: { cellWidth: 26 }, 3: { cellWidth: 16, halign: 'center' }, 4: { cellWidth: 46 } },
+        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255] }
+      });
+      doc.save(`HOJA_FIRMAS_${gName.replace(/\s+/g, '_')}.pdf`);
+      showToast(`✍️ Hoja de firmas de ${gName} descargada`);
     };
 
     function downloadExcel() {
@@ -1203,7 +1385,8 @@
         const row = {
           'N°': i + 1, 'Hoja': r.nroHoja, 'Apellidos y Nombres': r.name, 'Cédula': r.id || '',
           'Grupo': r.grupo || 'Sin grupo', 'Horario': r.horario === 'tarde' ? 'TARDE' : 'MAÑANA',
-          'Cumplimiento': r.c1 || '', 'Nuevo': r.esNuevo ? 'SÍ' : 'NO', 'Asistencias': `${ds.size}/${TOTAL_DAYS}`
+          'Cumplimiento': r.c1 || '', 'Nuevo': r.esNuevo ? 'SÍ' : 'NO', 'Asistencias': `${ds.size}/${TOTAL_DAYS}`,
+          'Nota / Observación': r.nota || ''
         };
         WORKDAYS.forEach(w => { row[w.shortLabel] = ds.has(w.idx) ? '✓' : ''; });
         return row;
@@ -1276,6 +1459,53 @@
     $('btnSaveNuevoMember').addEventListener('click', saveNuevoMember);
     $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; render(); });
     $('btnClearSearch').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    $('btnClearSearchBanner').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    document.querySelectorAll('.no-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => { state.noSubFilter = btn.dataset.nosub; render(); });
+    });
+    $('btnExportBackupJson').addEventListener('click', () => {
+      const payload = {
+        version: 'jea4_backup_v1',
+        exportedAt: new Date().toISOString(),
+        records: state.records,
+        dailyAtt: state.dailyAtt,
+        removedStack: state.removedStack
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo_asistencia_jea4_${getTodayIso()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 Respaldo .json descargado');
+    });
+    $('inputImportBackupJson').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!requireAdmin()) { e.target.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(data.records) || !data.dailyAtt || typeof data.dailyAtt !== 'object') {
+            return showToast('⚠️ Archivo .json inválido');
+          }
+          state.records = data.records;
+          state.dailyAtt = data.dailyAtt;
+          state.removedStack = Array.isArray(data.removedStack) ? data.removedStack : [];
+          saveState();
+          populateMembersDatalist();
+          render();
+          showToast('✓ Respaldo restaurado correctamente');
+        } catch {
+          showToast('⚠️ No se pudo leer el archivo .json');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
     $('btnUndoRemove').addEventListener('click', () => { if (state.removedStack.pop()) { saveState(); render(); } });
     $('btnRestoreAllRemoved').addEventListener('click', () => { state.removedStack = []; saveState(); render(); });
     $('btnPrevDate').addEventListener('click', () => { if (state.activeIdx > 1) window.__selectActiveDay(state.activeIdx - 1); });
