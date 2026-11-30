@@ -157,6 +157,10 @@
             <span id="authHeaderIcon">👑</span>
             <span id="authHeaderText" class="truncate">Admin: Alejandro</span>
           </button>
+          <button id="btnLogoutHeader" type="button"
+                  class="hidden h-10 px-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-extrabold cursor-pointer items-center justify-center gap-1.5">
+            <span>🚪 Cerrar sesión</span>
+          </button>
           <button id="btnCloudSyncStatus" type="button"
                   class="h-10 px-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
             <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
@@ -1403,7 +1407,9 @@
 
     function updateAuthUI() {
       $('authHeaderIcon').textContent = state.isAdmin ? '👑' : '🔒';
-      $('authHeaderText').textContent = state.isAdmin ? `Admin: ${state.adminUser || 'Alejandro'}` : 'Modo Lectura';
+      $('authHeaderText').textContent = state.isAdmin ? `${state.adminUser || 'Alejandro'}` : 'Iniciar sesión';
+      $('btnLogoutHeader').classList.toggle('hidden', !state.isAdmin);
+      $('btnLogoutHeader').classList.toggle('flex', state.isAdmin);
     }
 
     function render() {
@@ -1683,16 +1689,20 @@
       }
     };
 
+    function logoutAdmin() {
+      state.isAdmin = false;
+      state.adminUser = '';
+      try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
+      updateAuthUI();
+      showToast('🚪 Sesión cerrada');
+      openAuthModal();
+    }
+
     $('btnAuthHeader').addEventListener('click', () => {
-      if (state.isAdmin) {
-        state.isAdmin = false;
-        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
-        updateAuthUI();
-        showToast('🔒 Modo Lectura activado');
-      } else {
-        openAuthModal();
-      }
+      if (state.isAdmin) logoutAdmin();
+      else openAuthModal();
     });
+    $('btnLogoutHeader').addEventListener('click', logoutAdmin);
     $('btnEnterGuestMode').addEventListener('click', () => {
       state.isAdmin = false;
       try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
