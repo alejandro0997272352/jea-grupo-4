@@ -596,11 +596,23 @@
       if (!snap || snap.type !== 'jea4_snap_v5') return;
       if (snap.ts && snap.ts <= lastCloudTs) return;
       lastCloudTs = snap.ts || Date.now();
+      const initMap = new Map(INITIAL_DATA.map(r => [`${r.nroHoja}|${r.name}`, r]));
+      state.records.forEach(r => {
+        const orig = initMap.get(recKey(r));
+        if (orig) {
+          r.grupo = orig.grupo;
+          r.horario = orig.horario || 'manana';
+          r.trabajoHoy = Boolean(orig.trabajoHoy);
+          state.dailyAtt[recKey(r)] = Array.isArray(orig.attDays) ? [...orig.attDays] : [];
+        }
+        r.nota = '';
+      });
       const byShort = new Map(state.records.map(r => [String(r.nroHoja), r]));
       if (Array.isArray(snap.customRecs)) {
         snap.customRecs.forEach(cr => {
           if (!byShort.has(String(cr.nroHoja))) {
             state.records.push(cr);
+            state.dailyAtt[recKey(cr)] = Array.isArray(cr.attDays) ? [...cr.attDays] : [];
             byShort.set(String(cr.nroHoja), cr);
           }
         });
@@ -609,7 +621,7 @@
       if (snap.shOv) Object.entries(snap.shOv).forEach(([sk, s]) => { if (byShort.get(sk)) byShort.get(sk).horario = s; });
       if (snap.thOv) Object.entries(snap.thOv).forEach(([sk, t]) => { if (byShort.get(sk)) byShort.get(sk).trabajoHoy = Boolean(t); });
       if (snap.notaOv) {
-        state.records.forEach(r => { r.nota = snap.notaOv[String(r.nroHoja)] || ''; });
+        Object.entries(snap.notaOv).forEach(([sk, txt]) => { if (byShort.get(sk)) byShort.get(sk).nota = txt || ''; });
       }
       if (Array.isArray(snap.nuevosKeys)) {
         const ns = new Set(snap.nuevosKeys.map(String));
@@ -626,6 +638,7 @@
       }
       if (Array.isArray(snap.removed)) state.removedStack = snap.removed;
       persistLocalOnly();
+      populateMembersDatalist();
       render();
       setCloudBadge(false, '☁️ Guardado');
       if (notify) showToast('☁️ Sincronizado desde la nube');
@@ -658,7 +671,7 @@
     async function fetchCloudState(manual = false) {
       if (manual) setCloudBadge(true, '☁️ Sincronizando…');
       try {
-        const res = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=48h', { cache: 'no-store' });
+        const res = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=all', { cache: 'no-store' });
         if (res.ok) {
           const lines = (await res.text()).trim().split('\n').filter(Boolean);
           for (let i = Math.max(0, lines.length - 10); i < lines.length; i++) {
@@ -1114,17 +1127,16 @@
                 </button>
               </div>
 
-              <div class="grid grid-cols-3 gap-1.5">
+              <div class="${hasCur ? 'grid grid-cols-1' : 'grid grid-cols-3'} gap-1.5">
+                ${!hasCur ? `
                 <button type="button" onclick="window.__togglePersonDay('${rk}', ${curDay.idx})"
-                        class="h-8 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer flex items-center justify-center gap-1 ${
-                          hasCur ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
-                        }">
-                  <span>${hasCur ? '✓' : '+'} ${esc(curDay.shortCode)}</span>
+                        class="h-8 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer flex items-center justify-center gap-1 bg-emerald-50 text-emerald-900 border border-emerald-300">
+                  <span>+ ${esc(curDay.shortCode)}</span>
                 </button>
                 <button type="button" onclick="window.__stepPersonAtt('${rk}')"
                         class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold cursor-pointer flex items-center justify-center">
                   +1 Día
-                </button>
+                </button>` : ''}
                 <button type="button" onclick="window.__toggleCalDrawer('${rk}')"
                         class="h-8 px-2 rounded-xl border text-[11px] font-extrabold tabular-nums cursor-pointer flex items-center justify-center gap-1 ${
                           isCalOpen ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-800 border-slate-300'
@@ -1485,7 +1497,7 @@
       $('welcomeAuthModal').classList.replace('flex', 'hidden');
       updateAuthUI();
     });
-    $('btnCloudSyncStatus').addEventListener('click', () => { saveState(); fetchCloudState(true); });
+    $('btnCloudSyncStatus').addEventListener('click', () => { fetchCloudState(true); });
     $('btnPdfAmbosHeader').addEventListener('click', () => generateOfficialPdf('both'));
     $('btnCardPdfSi').addEventListener('click', () => generateOfficialPdf('si'));
     $('btnDownloadPdfSiSection').addEventListener('click', () => generateOfficialPdf('si'));
@@ -1598,6 +1610,10 @@
     populateMembersDatalist();
     render();
     fetchCloudState(false);
+    setInterval(() => fetchCloudState(false), 8000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') fetchCloudState(false);
+    });
   })();
   </script>
 </body>
