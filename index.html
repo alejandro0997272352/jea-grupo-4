@@ -451,17 +451,19 @@
         <p class="text-xs text-slate-300 mt-0.5">Elige tu usuario e ingresa tu contraseña</p>
       </div>
       <div class="p-5 space-y-3">
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           <button type="button" data-pick-user="Xiomara" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Xiomara</button>
           <button type="button" data-pick-user="Lore" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Lore</button>
           <button type="button" data-pick-user="Alejandro" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Alejandro</button>
+          <button type="button" data-pick-user="Thalia" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Thalia</button>
         </div>
         <form onsubmit="event.preventDefault(); window.__submitAdminLogin();" class="space-y-3">
-          <input id="loginUsername" type="text" list="adminUsersList" placeholder="Usuario (Xiomara, Lore o Alejandro)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
+          <input id="loginUsername" type="text" list="adminUsersList" placeholder="Usuario (Xiomara, Lore, Alejandro o Thalia)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
           <datalist id="adminUsersList">
             <option value="Xiomara"></option>
             <option value="Lore"></option>
             <option value="Alejandro"></option>
+            <option value="Thalia"></option>
           </datalist>
           <input id="loginPassword" type="password" placeholder="Contraseña (ej. MIT...)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
           <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2">⚠️ Usuario o contraseña incorrectos.</p>
@@ -497,7 +499,8 @@
       lore: { display: 'Lore', pass: 'mit2025' },
       lorena: { display: 'Lore', pass: 'mit2025' },
       alejandro: { display: 'Alejandro', pass: 'mit2026' },
-      alejo: { display: 'Alejandro', pass: 'mit2026' }
+      alejo: { display: 'Alejandro', pass: 'mit2026' },
+      thalia: { display: 'Thalia', pass: 'mit3026' }
     };
 
     // Calendario completo de días hábiles (Lunes a Viernes) desde Mié 04/11/2026 hasta Jue 31/12/2026 (42 días)
