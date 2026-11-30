@@ -349,20 +349,25 @@
     </section>
   </main>
 
-  <!-- Modal Acceso Admin Único: Alejandro -->
+  <!-- Modal Acceso Administradores -->
   <div id="welcomeAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
     <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
       <div class="dark-liquid-header text-white p-5 text-center">
         <div class="text-3xl mb-1">👑</div>
-        <h2 class="text-lg font-extrabold">Administrador Único: Alejandro</h2>
-        <p class="text-xs text-slate-300 mt-0.5">Solo Alejandro puede editar asistencias y grupos</p>
+        <h2 class="text-lg font-extrabold">Acceso de Administradores</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Usuarios autorizados: Xiomara, Lore y Alejandro</p>
       </div>
       <div class="p-5 space-y-3">
         <form onsubmit="event.preventDefault(); window.__submitAdminLogin();" class="space-y-3">
-          <input id="loginUsername" type="text" value="Alejandro" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
-          <input id="loginPassword" type="password" placeholder="Contraseña de Alejandro" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
-          <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2">⚠️ Contraseña incorrecta. Solo Alejandro es administrador.</p>
-          <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-extrabold cursor-pointer">Entrar como Alejandro</button>
+          <input id="loginUsername" type="text" list="adminUsersList" placeholder="Usuario (Xiomara, Lore o Alejandro)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
+          <datalist id="adminUsersList">
+            <option value="Xiomara"></option>
+            <option value="Lore"></option>
+            <option value="Alejandro"></option>
+          </datalist>
+          <input id="loginPassword" type="password" placeholder="Contraseña (ej. MIT...)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
+          <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2">⚠️ Usuario o contraseña incorrectos.</p>
+          <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 text-white text-sm font-extrabold cursor-pointer">Iniciar Sesión</button>
         </form>
         <button id="btnEnterGuestMode" type="button" class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">👀 Entrar en Modo Lectura</button>
       </div>
@@ -388,7 +393,13 @@
     const CLIENT_ID = 'alejo_' + Math.random().toString(36).slice(2, 9);
     const GROUP_ORDER = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Oficina', 'Sin grupo'];
 
-    const SOLE_ADMIN_PASSES = ['jea12282022', 'jea', '12282022', 'alejandro'];
+    const ADMIN_USERS = {
+      xiomara: { display: 'Xiomara', pass: 'mit1026' },
+      lore: { display: 'Lore', pass: 'mit2025' },
+      lorena: { display: 'Lore', pass: 'mit2025' },
+      alejandro: { display: 'Alejandro', pass: 'mit2026' },
+      alejo: { display: 'Alejandro', pass: 'mit2026' }
+    };
 
     // Calendario completo de días hábiles (Lunes a Viernes) desde Mié 04/11/2026 hasta Jue 31/12/2026 (42 días)
     const WORKDAYS = (() => {
@@ -472,13 +483,16 @@
     }
 
     let savedIsAdmin = true;
+    let savedAdminUser = 'Alejandro';
     try {
       const a = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
       if (a && typeof a.isAdmin === 'boolean') savedIsAdmin = a.isAdmin;
+      if (a && typeof a.user === 'string' && a.user) savedAdminUser = a.user;
     } catch {}
 
     const state = {
       isAdmin: savedIsAdmin,
+      adminUser: savedAdminUser,
       records: savedRecords || JSON.parse(JSON.stringify(INITIAL_DATA)),
       removedStack: savedRemoved,
       dailyAtt: savedDailyAtt,
@@ -1162,7 +1176,7 @@
 
     function updateAuthUI() {
       $('authHeaderIcon').textContent = state.isAdmin ? '👑' : '🔒';
-      $('authHeaderText').textContent = state.isAdmin ? 'Admin: Alejandro' : 'Modo Lectura';
+      $('authHeaderText').textContent = state.isAdmin ? `Admin: ${state.adminUser || 'Alejandro'}` : 'Modo Lectura';
     }
 
     function render() {
@@ -1413,14 +1427,17 @@
     window.__submitAdminLogin = () => {
       const u = norm($('loginUsername').value);
       const p = ($('loginPassword').value || '').replace(/\s+/g, '').toLowerCase();
-      if ((u === 'alejandro' || u === 'alejo') && SOLE_ADMIN_PASSES.includes(p)) {
+      const entry = ADMIN_USERS[u];
+      if (entry && entry.pass === p) {
         state.isAdmin = true;
-        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: true })); } catch {}
+        state.adminUser = entry.display;
+        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: true, user: entry.display })); } catch {}
         $('welcomeAuthModal').classList.replace('flex', 'hidden');
+        $('loginErrorMsg').classList.add('hidden');
         $('loginPassword').value = '';
         updateAuthUI();
         render();
-        showToast('👑 Sesión iniciada: Alejandro');
+        showToast(`👑 Sesión iniciada: ${entry.display}`);
       } else {
         $('loginErrorMsg').classList.remove('hidden');
       }
