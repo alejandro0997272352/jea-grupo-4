@@ -36,6 +36,7 @@
       background-color: #eef2f6;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .bg-dot-pattern {
@@ -949,8 +950,11 @@
       }
     };
 
-    // Sincronización en la nube en vivo para que los cambios de Alejandro se vean en cualquier dispositivo
+    // Sincronización en la nube en vivo + Guardado local permanente (todo lo que Alejandro modifique se guarda y se ve en cualquier celular o PC)
     let cloudTimer = null;
+    let lastCloudTs = 0;
+    const processedNtfyIds = new Set();
+
     function setCloudBadge(status, text) {
       const dot = $('cloudSyncDot');
       const lbl = $('cloudSyncText');
@@ -961,25 +965,191 @@
         : 'w-2 h-2 rounded-full bg-emerald-400';
     }
 
+    function buildCompactCloudState() {
+      const initialByKey = new Map(INITIAL_DATA.map(r => [`${r.nroHoja}|${r.name}`, r]));
+      const grpOv = {};
+      const shOv = {};
+      const thOv = {};
+      const nuevosKeys = [];
+      const customRecs = [];
+      const attIdx = {};
+
+      state.records.forEach(r => {
+        const k = recKey(r);
+        const orig = initialByKey.get(k);
+        const shortK = String(r.nroHoja);
+        if (!orig) {
+          customRecs.push({
+            nroHoja: r.nroHoja,
+            id: r.id || '',
+            name: r.name,
+            grupo: r.grupo || 'Grupo 1',
+            horario: r.horario || 'manana',
+            trabajoHoy: Boolean(r.trabajoHoy),
+            esNuevo: Boolean(r.esNuevo),
+            c1: r.c1 || 'Cumplido'
+          });
+        } else {
+          if (r.grupo !== orig.grupo) grpOv[shortK] = r.grupo;
+          if ((r.horario || 'manana') !== (orig.horario || 'manana')) shOv[shortK] = r.horario;
+          if (Boolean(r.trabajoHoy) !== Boolean(orig.trabajoHoy)) thOv[shortK] = r.trabajoHoy ? 1 : 0;
+        }
+        if (r.esNuevo) nuevosKeys.push(shortK);
+
+        const dSet = getPersonDatesSet(r);
+        const defaultOnlyToday = orig && orig.trabajoHoy && dSet.size === 1 && dSet.has('28/11/2026');
+        const defaultEmpty = orig && !orig.trabajoHoy && dSet.size === 0;
+        if (!defaultOnlyToday && !defaultEmpty) {
+          const idxs = [];
+          SCHEDULE_DATES.forEach((d, i) => {
+            if (dSet.has(d.code)) idxs.push(i);
+          });
+          attIdx[shortK] = idxs;
+        }
+      });
+
+      return {
+        type: 'jea4_snap_v3',
+        ts: Date.now(),
+        clientId: CLIENT_ID,
+        by: 'Alejandro',
+        grpOv,
+        shOv,
+        thOv,
+        nuevosKeys,
+        customRecs,
+        attIdx,
+        removed: state.removedStack
+      };
+    }
+
+    function applyCloudState(snap, showNotif = false) {
+      if (!snap || snap.type !== 'jea4_snap_v3') return;
+      if (snap.ts && snap.ts <= lastCloudTs) return;
+      lastCloudTs = snap.ts || Date.now();
+
+      const byShort = new Map();
+      state.records.forEach(r => byShort.set(String(r.nroHoja), r));
+
+      if (Array.isArray(snap.customRecs)) {
+        snap.customRecs.forEach(cr => {
+          const sk = String(cr.nroHoja);
+          if (!byShort.has(sk)) {
+            const newR = { ...cr, email: '', estado: 'Vinculado', com1: 'NUEVO INTEGRANTE' };
+            state.records.push(newR);
+            byShort.set(sk, newR);
+          }
+        });
+      }
+
+      if (snap.grpOv && typeof snap.grpOv === 'object') {
+        for (const [sk, g] of Object.entries(snap.grpOv)) {
+          const r = byShort.get(sk);
+          if (r && g) r.grupo = g;
+        }
+      }
+      if (snap.shOv && typeof snap.shOv === 'object') {
+        for (const [sk, sh] of Object.entries(snap.shOv)) {
+          const r = byShort.get(sk);
+          if (r && sh) r.horario = sh;
+        }
+      }
+      if (snap.thOv && typeof snap.thOv === 'object') {
+        for (const [sk, th] of Object.entries(snap.thOv)) {
+          const r = byShort.get(sk);
+          if (r) r.trabajoHoy = Boolean(th);
+        }
+      }
+      if (Array.isArray(snap.nuevosKeys)) {
+        const nSet = new Set(snap.nuevosKeys.map(String));
+        state.records.forEach(r => {
+          r.esNuevo = nSet.has(String(r.nroHoja));
+        });
+      }
+      if (snap.attIdx && typeof snap.attIdx === 'object') {
+        for (const [sk, idxs] of Object.entries(snap.attIdx)) {
+          const r = byShort.get(sk);
+          if (r && Array.isArray(idxs)) {
+            const k = recKey(r);
+            const codes = idxs.map(i => SCHEDULE_DATES[i] && SCHEDULE_DATES[i].code).filter(Boolean);
+            state.dailyAtt[k] = codes;
+            r.trabajoHoy = codes.includes('28/11/2026');
+          }
+        }
+      }
+      if (Array.isArray(snap.removed)) {
+        state.removedStack = snap.removed;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+        localStorage.setItem(REMOVED_KEY, JSON.stringify(state.removedStack));
+        localStorage.setItem(DAILY_ATT_KEY, JSON.stringify(state.dailyAtt));
+      } catch {}
+
+      populateMembersDatalist();
+      render();
+      setCloudBadge('ok', '☁️ Guardado y sincronizado');
+      if (showNotif) showToast('☁️ Datos actualizados desde la nube');
+    }
+
     function scheduleCloudSync() {
       setCloudBadge('saving', '☁️ Guardando…');
       clearTimeout(cloudTimer);
       cloudTimer = setTimeout(async () => {
         try {
-          const compact = {
-            ts: Date.now(),
-            clientId: CLIENT_ID,
-            by: 'Alejandro',
-            nuevos: state.records.filter(r => r.esNuevo).map(r => ({ k: recKey(r), g: r.grupo, name: r.name, id: r.id })),
-            shifts: Object.fromEntries(state.records.filter(r => r.horario === 'tarde').map(r => [recKey(r), 'tarde'])),
-            groups: Object.fromEntries(state.records.map(r => [recKey(r), r.grupo]))
-          };
-          await fetch(NTFY_TOPIC_URL, { method: 'POST', body: JSON.stringify(compact) });
-          setCloudBadge('ok', '☁️ Guardado en nube');
+          const snap = buildCompactCloudState();
+          lastCloudTs = snap.ts;
+          const res = await fetch(NTFY_TOPIC_URL, { method: 'POST', body: JSON.stringify(snap) });
+          setCloudBadge('ok', res.ok ? '☁️ Guardado en nube' : '☁️ Guardado local');
         } catch {
           setCloudBadge('ok', '☁️ Guardado local');
         }
-      }, 250);
+      }, 200);
+    }
+
+    async function fetchCloudState(manual = false) {
+      if (manual) setCloudBadge('saving', '☁️ Sincronizando…');
+      try {
+        const res = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=48h', { cache: 'no-store' });
+        if (res.ok) {
+          const text = await res.text();
+          const lines = text.trim().split('\n').filter(Boolean);
+          for (let i = Math.max(0, lines.length - 10); i < lines.length; i++) {
+            try {
+              const evt = JSON.parse(lines[i]);
+              if (evt && evt.event === 'message' && evt.message && evt.message.startsWith('{')) {
+                if (evt.id && processedNtfyIds.has(evt.id)) continue;
+                const snap = JSON.parse(evt.message);
+                if (snap && snap.type === 'jea4_snap_v3') {
+                  if (evt.id) processedNtfyIds.add(evt.id);
+                  if (snap.clientId !== CLIENT_ID) applyCloudState(snap, false);
+                }
+              }
+            } catch {}
+          }
+        }
+      } catch {}
+      setCloudBadge('ok', '☁️ Guardado y sincronizado');
+      if (manual) showToast('☁️ Todos tus cambios están guardados y sincronizados');
+    }
+
+    function startRealtimeCloudSync() {
+      fetchCloudState(false);
+      try {
+        const es = new EventSource(NTFY_TOPIC_URL + '/sse');
+        es.onmessage = (e) => {
+          try {
+            const evt = JSON.parse(e.data);
+            if (evt && evt.event === 'message' && evt.message && evt.message.startsWith('{')) {
+              const snap = JSON.parse(evt.message);
+              if (snap && snap.type === 'jea4_snap_v3' && snap.clientId !== CLIENT_ID) {
+                applyCloudState(snap, true);
+              }
+            }
+          } catch {}
+        };
+      } catch {}
     }
 
     function saveState() {
@@ -1551,7 +1721,10 @@
           : (isSiSection ? 'bg-emerald-50/90 border-b border-emerald-200' : 'bg-rose-50/80 border-b border-rose-200');
         const modeArg = isNuevosSection ? `'nuevos'` : (isSiSection ? 'true' : 'false');
 
-        const rowsHtml = items.map((r, idx) => {
+        const rowsHtml = [];
+        const mobileCardsHtml = [];
+
+        items.forEach((r, idx) => {
           const rawK = recKey(r);
           const rk = esc(rawK);
           const datesSet = getPersonDatesSet(r);
@@ -1563,9 +1736,62 @@
           const cumplido = isCumplido(r);
           const isTarde = getPersonShift(r) === 'tarde';
 
+          const calInnerHtml = `
+            <div class="rounded-2xl bg-white border border-slate-200/90 p-3 space-y-2.5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center shrink-0">✓</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-slate-900 truncate">
+                      Asistencias (28/11 al 25/12) · ${esc(r.name)}
+                    </p>
+                    <p class="text-[11px] text-slate-500 font-semibold tabular-nums">
+                      ${totalAtt} de ${TOTAL_DAYS_RANGE} días (${pctAtt}%) · Toca cualquier fecha
+                    </p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1">
+                  <button type="button" onclick="window.__stepPersonAtt('${rk}', 1)"
+                          class="h-7 px-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold cursor-pointer">
+                    +1 Día
+                  </button>
+                  <button type="button" onclick="window.__fillPersonRange('${rk}', 'weekdays')"
+                          class="h-7 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">
+                    ✓ Lun–Vie (20d)
+                  </button>
+                  <button type="button" onclick="window.__fillPersonRange('${rk}', 'all')"
+                          class="h-7 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold cursor-pointer">
+                    ✓ Todos (28d)
+                  </button>
+                  <button type="button" onclick="window.__fillPersonRange('${rk}', 'clear')"
+                          class="h-7 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold cursor-pointer">
+                    0
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+                ${SCHEDULE_DATES.map(d => {
+                  const checked = datesSet.has(d.code);
+                  const isCur = d.code === state.activeDateCode;
+                  return `
+                    <button type="button" onclick="window.__togglePersonDate('${rk}', '${esc(d.code)}')"
+                            class="h-11 sm:h-12 rounded-xl border px-1 py-1 text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                              checked
+                                ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white border-emerald-600 shadow-xs'
+                                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                            } ${isCur ? 'ring-2 ring-blue-500' : ''}">
+                      <span class="text-[9px] font-extrabold uppercase ${checked ? 'text-emerald-100' : (d.isWeekend ? 'text-amber-600' : 'text-slate-400')}">${esc(d.dow)}</span>
+                      <span class="text-[11px] font-extrabold tabular-nums mt-0.5">${checked ? '✓ ' : ''}${esc(d.shortCode)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+
           const fichaGridHtml = isFichaOpen ? `
             <tr class="bg-slate-50/95 border-b border-slate-200 no-print">
-              <td colspan="8" class="p-3.5">
+              <td colspan="7" class="p-3.5">
                 ${buildFichaDetalleHtml(r)}
               </td>
             </tr>
@@ -1573,63 +1799,114 @@
 
           const calGridHtml = isCalOpen ? `
             <tr class="bg-slate-50/95 border-b border-slate-200 no-print">
-              <td colspan="8" class="p-3.5">
-                <div class="rounded-2xl bg-white border border-slate-200/90 p-3.5 space-y-3 shadow-xs">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-black text-xs flex items-center justify-center">✓</span>
-                      <div>
-                        <p class="text-xs font-extrabold text-slate-900">
-                          Calendario de Asistencia (28/11/2026 al 25/12/2026) · ${esc(r.name)}
-                        </p>
-                        <p class="text-[11px] text-slate-500 font-semibold tabular-nums">
-                          ${totalAtt} de ${TOTAL_DAYS_RANGE} días asistidos (${pctAtt}%) · Toca cualquier fecha para poner o quitar visto
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <button type="button" onclick="window.__stepPersonAtt('${rk}', 1)"
-                              class="h-7 px-2.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold cursor-pointer">
-                        +1 Día
-                      </button>
-                      <button type="button" onclick="window.__fillPersonRange('${rk}', 'weekdays')"
-                              class="h-7 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">
-                        ✓ Lun a Vie (20d)
-                      </button>
-                      <button type="button" onclick="window.__fillPersonRange('${rk}', 'all')"
-                              class="h-7 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold cursor-pointer">
-                        ✓ Todos (28d)
-                      </button>
-                      <button type="button" onclick="window.__fillPersonRange('${rk}', 'clear')"
-                              class="h-7 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-extrabold cursor-pointer">
-                        Reiniciar (0)
-                      </button>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
-                    ${SCHEDULE_DATES.map(d => {
-                      const checked = datesSet.has(d.code);
-                      const isCur = d.code === state.activeDateCode;
-                      return `
-                        <button type="button" onclick="window.__togglePersonDate('${rk}', '${esc(d.code)}')"
-                                class="h-12 rounded-xl border px-1.5 py-1 text-center transition cursor-pointer flex flex-col items-center justify-center leading-tight ${
-                                  checked
-                                    ? 'bg-gradient-to-b from-emerald-500 to-emerald-600 text-white border-emerald-600 shadow-xs'
-                                    : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                                } ${isCur ? 'ring-2 ring-blue-500' : ''}">
-                          <span class="text-[9px] font-extrabold uppercase ${checked ? 'text-emerald-100' : (d.isWeekend ? 'text-amber-600' : 'text-slate-400')}">${esc(d.dow)}</span>
-                          <span class="text-[11px] font-extrabold tabular-nums mt-0.5">${checked ? '✓ ' : ''}${esc(d.shortCode)}</span>
-                          <span class="text-[8px] opacity-75">2026</span>
-                        </button>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
+              <td colspan="7" class="p-3.5">
+                ${calInnerHtml}
               </td>
             </tr>
           ` : '';
 
-          return `
+          // 1. Tarjeta 100% Adaptada a Celular (Todo cabe en pantalla sin deslizar a los lados)
+          mobileCardsHtml.push(`
+            <div class="p-3 bg-white space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0 flex-1">
+                  <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums mt-0.5">${idx + 1}</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-extrabold text-slate-900 leading-snug break-words">${highlight(r.name, q)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-slate-500 font-semibold">
+                      <span class="font-mono tabular-nums">C.I. ${highlight(r.id || '—', q)}</span>
+                      <span class="font-mono text-slate-400">· Hoja #${r.nroHoja}</span>
+                      ${(r.attNovDicCount || 0) > 0 ? `<span class="px-1.5 py-0.2 rounded bg-cyan-100 text-cyan-900 font-extrabold text-[10px]">Nov–Dic: ${r.attNovDicCount}/42d</span>` : ''}
+                    </div>
+                  </div>
+                </div>
+                <select onchange="window.__changeGrupo('${rk}', this.value)"
+                        class="h-7 px-2 rounded-xl text-[11px] font-extrabold border border-slate-300 bg-slate-50 text-slate-900 shrink-0 cursor-pointer">
+                  ${GROUP_ORDER.map(gOpt => `<option value="${esc(gOpt)}" ${gOpt === (r.grupo || 'Sin grupo') ? 'selected' : ''}>${esc(gOpt)}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Píldoras de estado y detalles en celular -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${r.esNuevo ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-300 text-[10px] font-extrabold">🆕 NUEVO · RECUPERA</span>` : ''}
+                <button type="button" onclick="window.__toggleFicha('${rk}')"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold cursor-pointer ${
+                          cumplido ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'
+                        }">
+                  <span>${cumplido ? '✅ SÍ CUMPLE' : '❌ NO CUMPLE'}</span>
+                  <span class="text-[9px]">▾</span>
+                </button>
+                <button type="button" onclick="window.__toggleHorario('${rk}')"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold cursor-pointer ${
+                          isTarde ? 'bg-indigo-50 text-indigo-800 border-indigo-200' : 'bg-sky-50 text-sky-800 border-sky-200'
+                        }">
+                  <span>${isTarde ? '🌤️ Tarde' : '☀️ Mañana'}</span>
+                </button>
+                <button type="button" onclick="window.__toggleFicha('${rk}')"
+                        class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-extrabold cursor-pointer">
+                  ${isFichaOpen ? 'Ocultar ficha ▴' : '📋 Ficha'}
+                </button>
+              </div>
+
+              <!-- Botones de Asistencia y Acciones compactos que caben 100% en celular -->
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button type="button" onclick="window.__togglePersonDate('${rk}', '${esc(state.activeDateCode)}')"
+                        class="h-8 px-2 rounded-xl text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center gap-1 ${
+                          hasActiveDate
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                        }">
+                  <span>${hasActiveDate ? '✓ Asistió' : '+ Visto'}</span>
+                  <span class="text-[10px] opacity-85">(${esc(state.activeDateCode.slice(0, 5))})</span>
+                </button>
+                <button type="button" onclick="window.__stepPersonAtt('${rk}', 1)"
+                        class="h-8 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold cursor-pointer flex items-center justify-center">
+                  +1 Día
+                </button>
+                <button type="button" onclick="window.__toggleCalDrawer('${rk}')"
+                        class="h-8 px-2 rounded-xl border text-[11px] font-extrabold tabular-nums transition cursor-pointer flex items-center justify-center gap-1 ${
+                          isCalOpen
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : totalAtt > 0
+                              ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                              : 'bg-white text-slate-700 border-slate-200'
+                        }">
+                  <span>📅 ${totalAtt}/${TOTAL_DAYS_RANGE}</span>
+                  <span class="text-[9px]">▾</span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                <button type="button" onclick="window.__toggleEsNuevo('${rk}')"
+                        class="flex-1 min-w-[115px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-center transition cursor-pointer ${
+                          r.esNuevo
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-indigo-50 text-indigo-800 border border-indigo-200'
+                        }">
+                  ${r.esNuevo ? '🆕 En Nuevos (Quitar)' : '🆕 Pasar a Nuevos'}
+                </button>
+                ${!isNuevosSection ? `
+                <button type="button" onclick="window.__toggleTrabajoHoy('${rk}')"
+                        class="flex-1 min-w-[110px] py-1.5 px-2 rounded-xl text-[11px] font-extrabold text-center transition cursor-pointer ${
+                          isSiSection
+                            ? 'bg-amber-50 text-amber-900 border border-amber-200'
+                            : 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                        }">
+                  ${isSiSection ? 'Pasar a No trabajó' : '✓ Sí trabajó'}
+                </button>` : ''}
+                <button type="button" onclick="window.__removePerson('${rk}')"
+                        class="py-1.5 px-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold cursor-pointer">
+                  🗑
+                </button>
+              </div>
+
+              ${isFichaOpen ? `<div class="pt-1">${buildFichaDetalleHtml(r)}</div>` : ''}
+              ${isCalOpen ? `<div class="pt-1">${calInnerHtml}</div>` : ''}
+            </div>
+          `);
+
+          // 2. Fila de Tabla para Computadora (Desktop md+)
+          rowsHtml.push(`
           <tr class="hover:bg-slate-50/90 transition">
             <td class="py-2.5 px-3 text-center font-extrabold text-slate-400 tabular-nums">${idx + 1}</td>
             <td class="py-2.5 px-3 text-center font-mono text-xs font-bold text-slate-500 tabular-nums">#${r.nroHoja}</td>
@@ -1736,36 +2013,43 @@
           </tr>
           ${fichaGridHtml}
           ${calGridHtml}
-        `;
-        }).join('');
+        `);
+        });
 
         blocks.push(`
           <div class="rounded-2xl bg-white border-2 ${borderColor} shadow-xs overflow-hidden">
-            <div class="${headerBg} px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
+            <div class="${headerBg} px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="px-3 py-1 rounded-xl ${badgeColor} text-xs sm:text-sm font-extrabold shadow-xs">
                   ${esc(gName)}
                 </span>
                 <span class="text-xs sm:text-sm font-extrabold text-slate-800">
-                  ${items.length} integrante${items.length === 1 ? '' : 's'} ${isNuevosSection ? 'NUEVOS (Recuperan Horas Trabajando)' : (isSiSection ? 'que SÍ trabajaron' : 'que NO trabajaron')}
+                  ${items.length} integrante${items.length === 1 ? '' : 's'} ${isNuevosSection ? 'NUEVOS (Recuperan Horas)' : (isSiSection ? 'que SÍ trabajaron' : 'que NO trabajaron')}
                 </span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 no-print">
                 <button type="button" onclick="window.__markGroupActiveDate('${esc(gName)}', ${modeArg})"
-                        class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition cursor-pointer">
-                  ✓ Marcar ${esc(state.activeDateCode.slice(0, 5))} a todo ${esc(gName)}
+                        class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer">
+                  ✓ Marcar ${esc(state.activeDateCode.slice(0, 5))} a ${esc(gName)}
                 </button>
                 <button type="button" onclick="window.__removeEntireGroup('${esc(gName)}', ${modeArg})"
-                        class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 text-xs font-extrabold transition cursor-pointer">
-                  🗑 ${isNuevosSection ? `Quitar de Nuevos ${esc(gName)}` : `Eliminar todo ${esc(gName)}`} (${items.length})
+                        class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 text-[11px] sm:text-xs font-extrabold transition cursor-pointer">
+                  🗑 ${isNuevosSection ? `Quitar ${esc(gName)}` : `Eliminar ${esc(gName)}`} (${items.length})
                 </button>
                 <button type="button" onclick="window.__downloadGroupPdf('${esc(gName)}', ${modeArg})"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-                  <span>📄 Descargar PDF de ${esc(gName)} (${items.length})</span>
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1">
+                  <span>📄 PDF ${esc(gName)} (${items.length})</span>
                 </button>
               </div>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Vista Móvil (Tarjetas verticales que caben 100% en la pantalla del celular sin scroll lateral) -->
+            <div class="md:hidden divide-y divide-slate-200/80">
+              ${mobileCardsHtml.join('')}
+            </div>
+
+            <!-- Vista Computadora (Tabla completa en pantallas medianas y grandes) -->
+            <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -1779,7 +2063,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
-                  ${rowsHtml}
+                  ${rowsHtml.join('')}
                 </tbody>
               </table>
             </div>
@@ -2291,13 +2575,14 @@
     if ($('btnCloudSyncStatus')) {
       $('btnCloudSyncStatus').addEventListener('click', () => {
         scheduleCloudSync();
-        showToast('☁️ Sincronizado en la nube por Administrador Único: Alejandro');
+        fetchCloudState(true);
       });
     }
 
     updateAuthUI();
     populateMembersDatalist();
     render();
+    startRealtimeCloudSync();
   })();
   </script>
 </body>
