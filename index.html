@@ -174,6 +174,14 @@
                   class="h-10 px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
             <span>📊 Excel (.xlsx)</span>
           </button>
+          <button id="btnPrintablePdfAll" type="button"
+                  class="h-10 px-3 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>🖨️ Lista PDF</span>
+          </button>
+          <button id="btnPrintableWordAll" type="button"
+                  class="h-10 px-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📘 Lista Word</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1634,6 +1642,105 @@
       showToast(`✍️ Hoja de firmas de ${gName} descargada`);
     };
 
+    function downloadPrintableBlankPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) return window.print();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const items = [...getActiveRecords()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(10, 10, 190, 14, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(`NÓMINA GENERAL DE ASISTENCIA · JÓVENES EN ACCIÓN 4 (${items.length})`, 14, 16.5);
+      doc.setFontSize(8);
+      doc.text(`Fecha: ${getDayObj(state.activeIdx).label} · Escriba su GRUPO y marque su ASISTENCIA`, 14, 21.5);
+
+      doc.autoTable({
+        startY: 26,
+        margin: { left: 10, right: 10, bottom: 10 },
+        head: [['NRO', 'Nombres', 'GRUPO', 'ASISTENCIA']],
+        body: items.map((r, i) => [String(i + 1), r.name, '', '']),
+        theme: 'grid',
+        styles: {
+          fontSize: 8,
+          cellPadding: 1.7,
+          minCellHeight: 6.8,
+          valign: 'middle',
+          lineColor: [51, 65, 85],
+          lineWidth: 0.25,
+          textColor: [15, 23, 42]
+        },
+        columnStyles: {
+          0: { cellWidth: 12, halign: 'center', fontStyle: 'bold' },
+          1: { cellWidth: 112 },
+          2: { cellWidth: 33, halign: 'center' },
+          3: { cellWidth: 33, halign: 'center' }
+        },
+        headStyles: {
+          fillColor: [30, 41, 59],
+          textColor: [255, 255, 255],
+          halign: 'center',
+          fontStyle: 'bold'
+        }
+      });
+      doc.save(`LISTA_GENERAL_IMPRIMIR_JEA4_${getDayObj(state.activeIdx).iso}.pdf`);
+      showToast('🖨️ PDF general para imprimir descargado');
+    }
+
+    function downloadPrintableBlankWord() {
+      const items = [...getActiveRecords()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const rowsHtml = items.map((r, i) => `
+        <tr>
+          <td style="text-align:center;font-weight:bold;width:36pt;">${i + 1}</td>
+          <td style="padding:3pt 6pt;">${esc(r.name)}</td>
+          <td style="width:75pt;">&nbsp;</td>
+          <td style="width:75pt;">&nbsp;</td>
+        </tr>
+      `).join('');
+      const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>Lista General JEA 4</title>
+<style>
+  @page { size: A4 portrait; margin: 1.2cm; }
+  body { font-family: Arial, sans-serif; color: #0f172a; }
+  h2 { margin: 0 0 2pt 0; font-size: 12pt; text-align: center; }
+  p { margin: 0 0 8pt 0; font-size: 9pt; text-align: center; color: #334155; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  thead { display: table-header-group; }
+  th { background: #1e293b; color: #ffffff; border: 1px solid #0f172a; padding: 4pt; text-align: center; font-weight: bold; }
+  td { border: 1px solid #334155; padding: 3pt 5pt; height: 17pt; }
+</style>
+</head>
+<body>
+  <h2>NÓMINA GENERAL DE ASISTENCIA · JÓVENES EN ACCIÓN 4 (${items.length})</h2>
+  <p>Fecha: ${esc(getDayObj(state.activeIdx).label)} · Escriba su GRUPO y marque su ASISTENCIA</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36pt;">NRO</th>
+        <th>Nombres</th>
+        <th style="width:75pt;">GRUPO</th>
+        <th style="width:75pt;">ASISTENCIA</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LISTA_GENERAL_IMPRIMIR_JEA4_${getDayObj(state.activeIdx).iso}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📘 Lista en Word (.doc) descargada');
+    }
+
     function downloadExcel() {
       if (!window.XLSX) return;
       const wb = XLSX.utils.book_new();
@@ -1764,6 +1871,8 @@
     $('btnCardPdfNo').addEventListener('click', () => generateOfficialPdf('no'));
     $('btnDownloadPdfNoSection').addEventListener('click', () => generateOfficialPdf('no'));
     $('btnExcelHeader').addEventListener('click', downloadExcel);
+    $('btnPrintablePdfAll').addEventListener('click', downloadPrintableBlankPdf);
+    $('btnPrintableWordAll').addEventListener('click', downloadPrintableBlankWord);
     $('btnCopySi').addEventListener('click', () => copyWhatsApp(true));
     $('btnCopyNuevos').addEventListener('click', () => copyWhatsApp('nuevos'));
     $('btnCopyNo').addEventListener('click', () => copyWhatsApp(false));
