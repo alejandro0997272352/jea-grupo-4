@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#060a13" />
+  <title>Control de Convenio Vuelta — JÓVENES EN ACCIÓN 4 | MIT</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bg-dot-pattern {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.08);
+    }
+    .dark-liquid-header {
+      background: linear-gradient(135deg, #060a13 0%, #0b1325 55%, #0f172a 100%);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    mark {
+      background: rgba(251, 191, 36, 0.38);
+      color: inherit;
+      border-radius: 4px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-dot-pattern">
+
+  <!-- Encabezado Compacto y Centrado -->
+  <header class="dark-liquid-header text-white border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-12 sm:pt-6 sm:pb-14">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 text-center lg:text-left">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold text-slate-200">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span>MIT · JÓVENES EN ACCIÓN 4</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            CONTROL DE CONVENIO VUELTA
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm">
+            179 integrantes · Tienen Convenio Vuelta / No Tienen Convenio · Separados por <strong class="text-emerald-300">Sí Cumplen</strong> y <strong class="text-rose-300">No Cumplen</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full lg:w-auto no-print">
+          <button id="btnAuthHeader" type="button"
+                  class="h-10 px-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span id="authHeaderIcon">🔒</span>
+            <span id="authHeaderText" class="truncate">Iniciar sesión</span>
+          </button>
+          <button id="btnLogoutHeader" type="button"
+                  class="hidden h-10 px-3 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-extrabold cursor-pointer items-center justify-center gap-1.5">
+            <span>🚪 Cerrar sesión</span>
+          </button>
+          <button id="btnCloudSyncStatus" type="button"
+                  class="h-10 px-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="cloudSyncText" class="truncate">☁️ Guardado</span>
+          </button>
+          <button id="btnPdfGeneral" type="button"
+                  class="h-10 px-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📄 PDF General</span>
+          </button>
+          <button id="btnExcelHeader" type="button"
+                  class="h-10 px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📊 Excel (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Panel Resumen (4 Tarjetas Cuadradas y Centradas) -->
+  <section class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 -mt-8 relative z-20">
+    <div class="liquid-glass rounded-3xl p-3.5 sm:p-5 space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center justify-between text-center">
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">📋 Total</p>
+            <p id="kpiTotal" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums mt-1 leading-none">179</p>
+          </div>
+          <p class="text-[11px] text-slate-500 font-semibold mt-2">Integrantes</p>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-emerald-50/90 border-2 border-emerald-400 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">📑 Tienen Convenio</p>
+            <p id="kpiConInf" class="font-display text-3xl font-extrabold text-emerald-700 tabular-nums mt-1 leading-none">0</p>
+            <span id="kpiConInfPct" class="mt-1.5 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 tabular-nums">0.0%</span>
+          </div>
+          <button id="btnCardPdfCon" type="button"
+                  class="no-print mt-2 w-full py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">
+            📄 PDF Tienen
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-rose-50/90 border-2 border-rose-400 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">⏳ No Tienen</p>
+            <p id="kpiSinInf" class="font-display text-3xl font-extrabold text-rose-600 tabular-nums mt-1 leading-none">179</p>
+            <span id="kpiSinInfPct" class="mt-1.5 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 tabular-nums">100.0%</span>
+          </div>
+          <button id="btnCardPdfSin" type="button"
+                  class="no-print mt-2 w-full py-1.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold cursor-pointer">
+            📄 PDF No Tienen
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-indigo-50/90 border-2 border-indigo-400 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">✅ Cumplimiento</p>
+            <p id="kpiCumplen" class="font-display text-3xl font-extrabold text-indigo-700 tabular-nums mt-1 leading-none">151</p>
+            <span id="kpiNoCumplenBadge" class="mt-1.5 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 tabular-nums">24 no cumplen</span>
+          </div>
+          <p class="text-[11px] text-indigo-700 font-bold mt-2">Separados abajo</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buscador, Dos Opciones Principales y Filtro de Grupo -->
+  <div class="sticky top-2 z-30 mt-3.5 px-3.5 sm:px-6 max-w-5xl w-full mx-auto no-print">
+    <div class="liquid-glass rounded-2xl p-2.5 sm:p-3 space-y-2.5 shadow-md">
+      <div class="relative flex items-center">
+        <input id="searchInput" type="search" autocomplete="off"
+               placeholder="🔍 Buscar en general por nombre, cédula, grupo o nota…"
+               class="w-full h-10 px-3.5 pr-9 rounded-xl bg-white border border-slate-200 focus:border-slate-900 text-sm font-semibold text-slate-900 outline-none" />
+        <button id="btnClearSearch" type="button"
+                class="hidden absolute right-2 w-7 h-7 rounded-lg bg-slate-100 text-slate-600 items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Dos Opciones Principales + Todos -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+        <button type="button" data-view="con" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white cursor-pointer flex items-center justify-center">
+          📑 Tienen Convenio (<span id="tabCountCon">0</span>)
+        </button>
+        <button type="button" data-view="sin" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-900 border border-rose-300 cursor-pointer flex items-center justify-center">
+          ⏳ No Tienen Informe (<span id="tabCountSin">179</span>)
+        </button>
+        <button type="button" data-view="both" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-200 cursor-pointer flex items-center justify-center">
+          📋 Ver Ambos (<span id="tabCountBoth">179</span>)
+        </button>
+      </div>
+
+      <!-- Sub-filtro rápido de Cumplimiento + Grupos -->
+      <div class="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button type="button" data-cumple="all" class="cumple-btn shrink-0 h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-slate-900 text-white">Todos</button>
+          <button type="button" data-cumple="si" class="cumple-btn shrink-0 h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-emerald-50 text-emerald-900 border border-emerald-300">✅ Solo Sí Cumplen</button>
+          <button type="button" data-cumple="no" class="cumple-btn shrink-0 h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer bg-rose-50 text-rose-900 border border-rose-300">❌ Solo No Cumplen</button>
+        </div>
+        <div id="groupFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-16 space-y-5">
+
+    <!-- Búsqueda Global -->
+    <section id="sectionGlobalSearch" class="hidden space-y-3">
+      <div class="rounded-3xl bg-white border-2 border-slate-800 shadow-sm overflow-hidden">
+        <div class="dark-liquid-header text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">🔍 RESULTADOS EN GENERAL (<span id="headerCountGlobal">0</span>)</h2>
+          <button id="btnClearSearchBanner" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer no-print">✕ Limpiar</button>
+        </div>
+        <div id="containerGlobal" class="p-3 sm:p-4 space-y-4 bg-slate-50/60"></div>
+      </div>
+    </section>
+
+    <!-- OPCIÓN 1: TIENEN INFORME (Separado: Sí Cumplen / No Cumplen) -->
+    <section id="sectionConInforme" class="space-y-4">
+      <div class="rounded-3xl bg-white border-2 border-emerald-400 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">📑 TIENEN CONVENIO VUELTA (<span id="headerCountCon">0</span>)</h2>
+          <div class="grid grid-cols-2 sm:flex gap-1.5 no-print">
+            <button id="btnCopyCon" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer">📋 Copiar</button>
+            <button id="btnPdfConSection" type="button" class="h-8 px-3 rounded-xl bg-white text-emerald-900 text-xs font-extrabold cursor-pointer">📄 PDF</button>
+          </div>
+        </div>
+        <div class="p-3 sm:p-4 space-y-4 bg-emerald-50/30">
+          <!-- Sub-sección Sí Cumplen -->
+          <div id="boxConCumplen" class="rounded-2xl bg-white border-2 border-emerald-300 overflow-hidden">
+            <div class="bg-emerald-50 border-b border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-emerald-950">✅ SÍ CUMPLEN CON CONVENIO (<span id="countConSi">0</span>)</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">VALIDADOS</span>
+            </div>
+            <div id="listConSi" class="divide-y divide-slate-200"></div>
+          </div>
+          <!-- Sub-sección No Cumplen -->
+          <div id="boxConNoCumplen" class="rounded-2xl bg-white border-2 border-rose-300 overflow-hidden">
+            <div class="bg-rose-50 border-b border-rose-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-rose-950">❌ NO CUMPLEN CON CONVENIO (<span id="countConNo">0</span>)</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">POR VALIDAR</span>
+            </div>
+            <div id="listConNo" class="divide-y divide-slate-200"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPCIÓN 2: NO TIENEN INFORME (Separado: Sí Cumplen / No Cumplen) -->
+    <section id="sectionSinInforme" class="hidden space-y-4">
+      <div class="rounded-3xl bg-white border-2 border-rose-400 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">⏳ NO TIENEN CONVENIO VUELTA (<span id="headerCountSin">179</span>)</h2>
+          <div class="grid grid-cols-2 sm:flex gap-1.5 no-print">
+            <button id="btnCopySin" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer">📋 Copiar</button>
+            <button id="btnPdfSinSection" type="button" class="h-8 px-3 rounded-xl bg-white text-rose-900 text-xs font-extrabold cursor-pointer">📄 PDF</button>
+          </div>
+        </div>
+        <div class="p-3 sm:p-4 space-y-4 bg-rose-50/25">
+          <!-- Sub-sección Sí Cumplen -->
+          <div id="boxSinCumplen" class="rounded-2xl bg-white border-2 border-emerald-300 overflow-hidden">
+            <div class="bg-emerald-50 border-b border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-emerald-950">✅ SÍ CUMPLEN · SIN CONVENIO (<span id="countSinSi">151</span>)</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">VALIDADOS</span>
+            </div>
+            <div id="listSinSi" class="divide-y divide-slate-200"></div>
+          </div>
+          <!-- Sub-sección No Cumplen -->
+          <div id="boxSinNoCumplen" class="rounded-2xl bg-white border-2 border-rose-300 overflow-hidden">
+            <div class="bg-rose-50 border-b border-rose-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-rose-950">❌ NO CUMPLEN · SIN CONVENIO (<span id="countSinNo">24</span>)</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">POR VALIDAR</span>
+            </div>
+            <div id="listSinNo" class="divide-y divide-slate-200"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Acceso -->
+  <div id="welcomeAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+    <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+      <div class="dark-liquid-header text-white p-5 text-center">
+        <div class="text-3xl mb-1">👑</div>
+        <h2 class="text-lg font-extrabold">Iniciar Sesión</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Elige tu usuario e ingresa tu contraseña</p>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button type="button" data-pick-user="Xiomara" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Xiomara</button>
+          <button type="button" data-pick-user="Lore" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Lore</button>
+          <button type="button" data-pick-user="Alejandro" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Alejandro</button>
+          <button type="button" data-pick-user="Thalia" class="pick-user-btn h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">Thalia</button>
+        </div>
+        <form onsubmit="event.preventDefault(); window.__submitAdminLogin();" class="space-y-3">
+          <input id="loginUsername" type="text" placeholder="Usuario (Xiomara, Lore, Alejandro o Thalia)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
+          <input id="loginPassword" type="password" placeholder="Contraseña (ej. MIT...)" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold outline-none" />
+          <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2">⚠️ Usuario o contraseña incorrectos.</p>
+          <button type="submit" class="w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold cursor-pointer">Entrar</button>
+        </form>
+        <button id="btnEnterGuestMode" type="button" class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold cursor-pointer">👀 Entrar en Modo Lectura</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-3.5 right-3.5 sm:left-auto sm:right-5 sm:max-w-sm z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl">
+    <span class="text-emerald-400 font-black">✓</span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const INITIAL_DATA = [{"nroHoja": 1, "id": "0605336775", "name": "ACAN PALAG ERICK ABRAHAM", "email": "erickbacan006@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 2, "id": "0250064177", "name": "AGUA FERNANDES BRYAN STALYN", "email": "aguabryan341@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 3, "id": "0250203577", "name": "AGUALONGO ESTRADA NAJERLY FERNANDA", "email": "najerlyfernandae06@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 4, "id": "1729915510", "name": "AGUAS ZAMBRANO EMERSON SAMUEL", "email": "aguaszambranoemersonsamuel@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 5, "id": "0202464160", "name": "AGUILAR BAYAS WILSON ENRIQUE", "email": "wilson03aguilar@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 6, "id": "0250305927", "name": "AGUILAR GALLO OSCAR MAURICIO", "email": "mauricioaguilargallo23@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 7, "id": "0250030780", "name": "AGUIRRE ESPIN FANNY MAGALY", "email": "magalyaguirre55@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 8, "id": "1250553201", "name": "ALBAN MENDOZA GEOCONDA LORENA", "email": "geocondalorena2005@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 9, "id": "1755448550", "name": "ALBARACIN MOLINA ALISSON NOELIA", "email": "michuhermosa14@outlook.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 10, "id": "0202701785", "name": "AMANGANDI SIMALIZA TANYA PAMELA", "email": "pamelaamangandi16@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 11, "id": "1805672506", "name": "ANANCOLLA PILLA MANUELA DEL ROCIO", "email": "manolianancolla4@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 12, "id": "0250256427", "name": "ANDACHI OROZCO SHEYLA NICOLE", "email": "andachisheyla@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 13, "id": "1250181607", "name": "ANDRADE PACHERRIS KEVIN ANDRES", "email": "kaanpacherris@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 14, "id": "1208450328", "name": "ANGULO SOLANO RONNY SEBASTIAN", "email": "gelengeasolano17@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 169, "id": "", "name": "ARELLANO LUMBI JENNIFER JASSMIN", "email": "", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES (LISTADO FÍSICO GRUPO 1)", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 15, "id": "0250231032", "name": "AREVALO PACHALA ALEXANDER RAUL", "email": "raarevalo44@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 16, "id": "0202513073", "name": "AREVALO TENELEMA WASHINGTON JOSUE", "email": "arevalojosue825@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 17, "id": "0250072329", "name": "ASITUMBAY MANOBANDA CRISTHIAN OSWALDO", "email": "cristhian.asitumbay@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 18, "id": "1500848252", "name": "ATACHE TAPUY DANA VERENICE", "email": "dannaatache@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 19, "id": "0250066016", "name": "BARRAGAN NARANJO MARILYN PAULETTE", "email": "barraganmarilyn3@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 20, "id": "0250148475", "name": "BARRAGAN POVEDA LORENA MARIUXY", "email": "barraganmariuxy5@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 21, "id": "0250252988", "name": "BARRAGAN VASCONES WIDINSON ISRAEL", "email": "widinsonbarragan.wibv@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 22, "id": "1727734871", "name": "BARRAGAN ZURITA ARIANA SOFIA", "email": "sofiabarraga31@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 23, "id": "0250282100", "name": "BAYAS BAYAS LISETH CAROLINA", "email": "bayasliseth256@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 24, "id": "0250355484", "name": "BAYAS QUINGAGUANO CAROLINA JENNIFER", "email": "bayasjennifer85@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 25, "id": "0250040078", "name": "BONILLA ARGUELLO MELANY CRISTINA", "email": "melanybonilla502@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 170, "id": "", "name": "BONILLA MAURICIO", "email": "", "grupo": "Grupo 6", "c1": "No Cumplido", "com1": "SIN REGISTRO EN PLATAFORMA MIT", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 26, "id": "0250144409", "name": "BRONCANO LLUMIGUANO JEAMPIER ALEXANDER", "email": "jeampierbroncano1029@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 27, "id": "0605828599", "name": "CAIZA CASTILLO NATALY MISHELL", "email": "nataly.caiza@ueb.edu.ec", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 28, "id": "0604879734", "name": "CANDO TENEMAZA JEFERSON ALEXANDER", "email": "alexandercando211@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 29, "id": "0202398079", "name": "CASPI HURTADO MAYERLY ABIGAIL", "email": "mayerlycaspi@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 30, "id": "2101319636", "name": "CASTILLO CADENA YARLI YANI", "email": "castillocadenayarliyani@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 31, "id": "1727117325", "name": "CASTRO MORA EDUARDO DOMINGO", "email": "educastro77777@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 32, "id": "0605522283", "name": "CAYAMBE LATA OMAR JAVIER", "email": "omarjavier903@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 33, "id": "1757210909", "name": "CEFLA YAMASCA DANIELA LISBETH", "email": "danielalisbethcefla@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 34, "id": "1754927844", "name": "CHACHA AGUALONGO DARWIN SEBASTIAN", "email": "sebaschacha30@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 35, "id": "0250178530", "name": "CHACHA CHIMBO LEONEL FABRICIO", "email": "leonelchimbo177@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 36, "id": "0202666723", "name": "CHACHA GAVILAN JESSICA PIEDAD", "email": "jessicachacha179@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 37, "id": "0202684882", "name": "CHACHA GAVILAN WILLIAN FABIAN", "email": "willianchacha2000@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "si cumple con las actividades", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 38, "id": "0250115565", "name": "CHACHA PATIN INES NATALY", "email": "natalychacha59@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 39, "id": "0504870320", "name": "CHACON HERRERA NOE SEBASTIAN", "email": "ligerito6@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 40, "id": "0250068939", "name": "CHAMORRO AGUILAR EVELYN KARINA", "email": "echamorroa@fcs.utb.edu.ec", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 41, "id": "0605996420", "name": "CHARCO PACA DINA LIZBETH", "email": "charco.d@hotmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 42, "id": "0250062031", "name": "CHAVEZ AGUACHELA EMELY JAMILETH", "email": "emelyjacha07@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 43, "id": "0202667010", "name": "CHELA CHIMBO JAIME GUSTAVO", "email": "jaimechela07@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 44, "id": "0202655783", "name": "CHIMBO CHIMBORAZO JENYFFER VANESA", "email": "jenyfferchimbo02@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 47, "id": "0202579256", "name": "CHIMBO PASTO RAUL OSWALDO", "email": "raulchimbo.2003@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 48, "id": "0250281367", "name": "CHIMBO PATIN JESSENIA MARILU", "email": "jesseniachimbo77@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 45, "id": "0250308517", "name": "CHIMBOLEMA AGUALSACA MARIO DAVID", "email": "davidchimbolema27@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 46, "id": "0250302353", "name": "CHIMBOLEMA MUYULEMA MONICA MARGOTH", "email": "chimbolemamonica117@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 49, "id": "0250155413", "name": "CHIMBORAZO GUTIERREZ WELINGTON JHOEL", "email": "jhoelchg@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "si cumple", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 50, "id": "0250365103", "name": "CHIMBORAZO PUNINA ZOILA MARIELA", "email": "marychimborazo78@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 51, "id": "0503926800", "name": "CHIMBORAZO QUISHPE HENRY RAMIRO", "email": "henrychimborazo1@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 52, "id": "0250162781", "name": "CHULCO LLUMITAXI ERIKA JIMENA", "email": "erikachulco722@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 53, "id": "0250313772", "name": "COLES PATIN CRISTHIAN WILFRIDO", "email": "cristhianpatin703@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 54, "id": "0202700241", "name": "CONDEMAITA PACHUCHO KEVIN ARIEL", "email": "kevincondemaita55@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 55, "id": "1752542900", "name": "CORAIZACA AMANGANDI ADAMARIS NOEMI", "email": "adamacoraz46@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 56, "id": "0250358116", "name": "CORDOVILLA CAMPOVERDE XIOMARA ESTEFANIA", "email": "xiomara.cordovilla@ueb.edu.ec", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 57, "id": "1805768890", "name": "CURAY IZA ALISON NICOLE", "email": "alisoncuray986@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 58, "id": "0202472270", "name": "ENCALADA GUAMAN JOSE ANDRES", "email": "andresencalada39@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 59, "id": "0952371367", "name": "FIGUEROA MACIAS AXEL DYLAN", "email": "figueroaaxel2005@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 60, "id": "0202404505", "name": "FOGACHO GUINGLA ELVA DE LOURDDES", "email": "elvafogacho7@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 61, "id": "0202405494", "name": "FOGACHO GUINGLA MIRIAM ALEXANDRA", "email": "mfogachogun@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 62, "id": "0202404497", "name": "FOGACHO GUINGLA NELSON MAURICIO", "email": "nelsonfogacho06@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 63, "id": "0250058666", "name": "GAGLAY CHARIGUAMAN EDDY ARIEL", "email": "arieleddy2005@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 64, "id": "0202667903", "name": "GAGLAY GAGLAY LENIN DANIEL", "email": "danielgaglay7@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 65, "id": "0202432696", "name": "GAIBOR GUEVARA LIZETH KATHERINE", "email": "lizethgaibor1803@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 66, "id": "1752651420", "name": "GAIBOR NARANJO RICHARD ALEXANDER", "email": "richardgaibor2018@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 67, "id": "0250285434", "name": "GARCES FONSECA DAYANA MISCHELL", "email": "garcesdayana093@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 68, "id": "2300136559", "name": "GARCIA CRUZ JULY TATIANA", "email": "julytatiana2020@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 171, "id": "", "name": "GARCIA DANNY", "email": "", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "SIN REGISTRO EN PLATAFORMA MIT", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 69, "id": "0202465688", "name": "GAVILANEZ CHILENO CRISTHIAN MAURICIO", "email": "gavilanezcristhian039@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "si cumple con las actvidades", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 70, "id": "1251258057", "name": "GIRALDO REYES MATIAS DANIEL", "email": "matias.daniel.4790@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 71, "id": "1850677491", "name": "GUACHI GUANIN OLGA JACQUELINE", "email": "jackelineguachi@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 72, "id": "0250087871", "name": "GUAMAN CHIMBORAZO MARIO JESUS", "email": "guamanmario775@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 73, "id": "0250096401", "name": "GUAMAN CHORA MAYRA CRISTINA", "email": "mairys19g@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 74, "id": "0250303179", "name": "GUAMAN SALTOS FIORELA JAMILEX", "email": "fiorelaguaman2@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 75, "id": "0250307485", "name": "GUAMAN SALTOS LUIS ARMANDO", "email": "lguaman060@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 76, "id": "1751335249", "name": "GUAMBUGUETE GUAMBUGUETE JUAN BLADIMIR", "email": "juan.guambuguete@ueb.edu.ec", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 77, "id": "1850507300", "name": "GUANIN ESPIN DIANA GISSEL", "email": "dianaguan739@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 78, "id": "0250042017", "name": "GUAQUIPANA PATIN DIOCELINA MARIBEL", "email": "patindiocelina@gmail.com", "grupo": "Grupo 1", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 79, "id": "1754933156", "name": "INTRIAGO CASTRO MELL MARILIN", "email": "intriagomell2@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 80, "id": "1208047967", "name": "JAMA YAMUCA LINDSAY YUMSUN", "email": "lindsayjama65@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 81, "id": "0250143500", "name": "LARA PLAZA MISHELLE ESTHEFANIA", "email": "esthefania.lara.1999@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 82, "id": "0202474748", "name": "LARA VASCONEZ IRMA EUGENIA", "email": "larairma143@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 83, "id": "0202685079", "name": "LEMA TIBANLOMBO LIZANDRO ALCEU", "email": "lemaalceu91@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 84, "id": "0250283223", "name": "LLUMITAXI QUINATOA KAROLINA SAMANTHA", "email": "llumitaxikarolina@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 85, "id": "0250173150", "name": "LOPEZ TORRES DIANA ELIZABETH", "email": "dl3040382@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 86, "id": "0202686010", "name": "LUMBI SANTILLAN CRISTHIAN ADRIAN", "email": "samanthalumbi855@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 87, "id": "0250198017", "name": "MALAN YANEZ ERIK ALEXANDER", "email": "erikmalan13@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 88, "id": "0250004256", "name": "MALIZA CALUÑA ERIK ISMAEL", "email": "malizaerik4@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 89, "id": "0250157252", "name": "MALIZA CALUÑA ISAAC ALEJANDRO", "email": "alejandromaliza255@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 90, "id": "0250344868", "name": "MANOBANDA CANDO JONNATHAN RIQUELME", "email": "jonnathanmanobanda74@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI   CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 91, "id": "0202664009", "name": "MANOBANDA QUINALOA NATHALI TATIANA", "email": "manobandatatiana38@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 92, "id": "0250341336", "name": "MANOBANDA VILLALVA ANA GRACIELA", "email": "anamanobanda12@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES.", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 93, "id": "1851031599", "name": "MARIN QUINTANILLA CARLOS MESIAS", "email": "carlos.marin@ueb.edu.ec", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 94, "id": "0202291209", "name": "MARTINEZ CHICO LUIS MIGUEL", "email": "misemartinez04@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 95, "id": "1805063706", "name": "MASABANDA PAREDES MARIA EMILIA", "email": "mariaemiliamasabanda685@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 96, "id": "1805450333", "name": "MELO NARANJO NEYSER PABEL", "email": "melopabel457@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 97, "id": "0250001401", "name": "MONTOYA AGUILAR EDWIN FREDDY", "email": "edwinmontoyai79@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 98, "id": "0250260254", "name": "MOPOSITA CHELA MAURICIO DANIEL", "email": "mopositamauricio16@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 99, "id": "0202292371", "name": "MOPOSITA TARIS LUIS MEDARDO", "email": "luismopositataris@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 100, "id": "2351099573", "name": "MOREIRA GUARANGA CHRIS MAIBET", "email": "maibetmoreira276@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 101, "id": "0250229887", "name": "MOYA ESPIN ANDERSON LENIN", "email": "moyaespinandersonlenin@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 102, "id": "1756150395", "name": "MUESES SILVA FERNANDA CAMILA", "email": "fer23mueses@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 103, "id": "0250294386", "name": "MULLO CHIMBO SARA INES", "email": "saramullo21@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 104, "id": "0202420899", "name": "NUÑEZ AGUIAR MISHEL ESTEFANIA", "email": "nunezestefania808@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 105, "id": "2101072557", "name": "OCHOA ROSERO EVELIN MADELEINE", "email": "madeleine.rosero24@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 106, "id": "1106244823", "name": "ORDOÑEZ CORONEL JESSICA DE LOS ANGELES", "email": "thayron2019calva@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 107, "id": "2250040165", "name": "ORTA CADENA CHRISTOPHER JOEL", "email": "joelortacadena@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 108, "id": "0250054616", "name": "ORTIZ AUCATOMA ALEX ISAAC", "email": "ao3299425@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 109, "id": "0202493540", "name": "OYAGUE MONAR KATIUSCA ELIZABETH", "email": "katiuscaoyague@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE ACTVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 110, "id": "0605036607", "name": "PACA OCHOG DEISY ALICIA", "email": "aliciapaca63@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 111, "id": "0202670949", "name": "PACHA REMACHE JONATHAN ROBERTO", "email": "jonathanpacha7@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 112, "id": "0706755733", "name": "PARRAGA BARZALLO ANTHONY FRANCISCO", "email": "parragafrancisco3@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 113, "id": "0202699575", "name": "PASTO PATIN JUAN DAVID", "email": "juanpasto259@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 117, "id": "1400990683", "name": "PATI UNKUCH MAYORIN JULIANA", "email": "mayuripati2005@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 114, "id": "0250012788", "name": "PATIN ESTRELLA CLELIA ROMELIA", "email": "romelia1997p@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 115, "id": "0250245685", "name": "PATIN GUARANDA PEDRO ENRIQUE", "email": "piterpatin1997@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 116, "id": "0250257367", "name": "PATIN PASTO MARIA ESTHELA", "email": "pastoesthela82@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 118, "id": "0250160744", "name": "PEREZ PASTO ANDREA KAROLINA", "email": "ap2453439@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 119, "id": "0250180908", "name": "PEREZ PASTO JENIFER STEFANIA", "email": "perezjenifer2002@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 172, "id": "1850476803", "name": "PILCO CHICAIZA JESSICA ESTEFANIA", "email": "", "grupo": "Grupo 6", "c1": "No Cumplido", "com1": "SIN REGISTRO EN PLATAFORMA MIT", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 173, "id": "", "name": "PILCO MALENA", "email": "", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "SIN REGISTRO EN PLATAFORMA MIT", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 120, "id": "0202706081", "name": "POMA PASTO ANDDY JHOSUE", "email": "jhosuexz15@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 121, "id": "0202669586", "name": "PONCE CHILENO DANY WIDISON", "email": "widinsonponce07@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 122, "id": "0250228517", "name": "PUMA LAZO GALO ISMAEL", "email": "jessika.patin25@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 123, "id": "0202362133", "name": "PUNGAÑA LLUMITAXI ROLANDO REMIGIO", "email": "rolandopungana21@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 124, "id": "0250069093", "name": "PUNINA ESPIN MARIA DE LOS ANGELES", "email": "mariapunina13@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 125, "id": "0202702999", "name": "QUINATOA HURTADO ERICK RENATO", "email": "renatoquinatoa384@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 126, "id": "1850417484", "name": "QUINATOA QUINATOA GABRIEL ORLANDO", "email": "gabrielquinatoa4@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 127, "id": "0250325321", "name": "RAMIREZ CAMBO JEFFERSON DANIEL", "email": "jeffersonramirez434@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 128, "id": "0202495198", "name": "RAMIREZ POMA THALIA CRISTEL", "email": "ramirezthalia963@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 129, "id": "1850457357", "name": "RAMOS JIMENEZ MERCEDES GUADALUPE", "email": "guadaramos888@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 130, "id": "0202665477", "name": "REA GAVILAN VILMA JANNETH", "email": "vilmajanneth428@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 131, "id": "0250140779", "name": "REA LUMBI NEYSSER FABIAN", "email": "neysserone@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 132, "id": "0250055084", "name": "REA POMA CRISTHIAN FERNANDO", "email": "fernandocristhian006@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 133, "id": "0202365953", "name": "REA PUNINA MISHEL MICAELA", "email": "mishelrea31@gmail.com", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 134, "id": "0250229721", "name": "REA REA LORENA ESTEFANIA", "email": "stefaniathin@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 135, "id": "0202688420", "name": "REA SANTILLAN STALYN MAURICIO", "email": "mauriciosantillan913@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 136, "id": "1550191579", "name": "RECALDE IMBAQUINGO BYRON JAVIER", "email": "javierrecalde10@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 137, "id": "2150214662", "name": "ROCHINA REA OLIVER ALEXANDER", "email": "alexrochina258@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 138, "id": "0202341434", "name": "RUIZ PADILLA MARLON EDUARDO", "email": "er8079157@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 139, "id": "0250148715", "name": "RUMITAXI GAVILAN ELISA LISSETH", "email": "rumitaxielisa@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 140, "id": "1752973121", "name": "SANCHEZ LLANOS MELANY FERNANDA", "email": "ms5501001@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 141, "id": "0504139718", "name": "SEGOVIA RUBIO TATIANA PAULINA", "email": "tatianasegovia939@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 142, "id": "0250143153", "name": "SISA HURTADO CARLOS ALEJANDRO", "email": "alejandrohurtado0987@gmail.com", "grupo": "Oficina", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 143, "id": "0202174413", "name": "SISA LUMBI LEYDI BELEN", "email": "sisaleydi0@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 144, "id": "0202523957", "name": "SISA MICHUY STALYN MATEO", "email": "mateosisa36@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 145, "id": "0202678330", "name": "SISA REA FANNY NATALY", "email": "natalysisa655@gmail.com", "grupo": "Grupo 3", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 146, "id": "0250311636", "name": "SISA SANTILLAN ALEXANDER XAVIER", "email": "rsisa565@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 147, "id": "0250145919", "name": "SOLANO GARCIA KEVIN DAVID", "email": "ksolano693@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 148, "id": "0958008815", "name": "SOTO JARA IVY JACKYE", "email": "jackye_1204@outlook.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 149, "id": "1650152604", "name": "SUAREZ GUALINGA FRIXON JAIR", "email": "jsuarez3625@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 150, "id": "0202370250", "name": "TANDAPILCO MATAVACA EDGAR ROLANDO", "email": "tandapilcorolando9@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 151, "id": "1550255754", "name": "TAPUY ALVARADO VALERY DAMARIS", "email": "valerytapuy@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 152, "id": "1501194706", "name": "TAPUY TAPUY JORGE SALVADOR", "email": "jorgetapuy22@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 153, "id": "0250261138", "name": "TARIS MUGUICHA ANDREA PAULETH", "email": "tarisandrea2@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 154, "id": "0250099959", "name": "TENELEMA AREVALO NIDIA ELIZABETH", "email": "nidiatenelema@gmail.com", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 155, "id": "0250085255", "name": "TENELEMA TENELEMA JEFFERSON DARIO", "email": "jdariotenelema@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 156, "id": "0250149846", "name": "TOAPANTA GARCIA SHIRLEY ANAI", "email": "shirleytoapanta292@gmail.com", "grupo": "Grupo 3", "c1": "No Cumplido", "com1": "", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 157, "id": "0202495297", "name": "TUALOMBO TARIS SEGUNDO MANUEL", "email": "tualombomanuel98@gmail.com", "grupo": "Sin grupo", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 174, "id": "", "name": "VALDIVIEZO CAMILA", "email": "", "grupo": "Sin grupo", "c1": "No Cumplido", "com1": "SIN REGISTRO EN PLATAFORMA MIT", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 158, "id": "0250128741", "name": "VALLE SOLARTE FRANCIS CAMILA", "email": "cvallesolarte@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 159, "id": "0250147956", "name": "VALVERDE VALVERDE JORGE ALEXANDER", "email": "jorgevalverde2001@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 160, "id": "0202662185", "name": "VALVERDE VALVERDE LUIS EDUARDO", "email": "valverdeluiseduardo3@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 161, "id": "0202525242", "name": "VELOZ SILVA JESSICA ROXANA", "email": "velozjessica255@gmail.com", "grupo": "Grupo 4", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 162, "id": "0250147337", "name": "VELOZ SOLIS JOSELYN MABEL", "email": "jossveloz6@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 163, "id": "0504074352", "name": "YAGUACHE CASTILLO LESLIE DANIELA", "email": "lescastillo0127@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 164, "id": "0250187291", "name": "YAUQUI USHCA ALEX REMIGIO", "email": "yauquialex54@gmail.com", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 165, "id": "0250352499", "name": "YUMBAY REMACHE ANDY FABRICIO", "email": "andyyumbay30@gmail.com", "grupo": "Grupo 2", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 166, "id": "0250326923", "name": "YUMBAY REMACHE EDISON WILFRIDO", "email": "wilfryyumbay@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 167, "id": "0202337226", "name": "ZARUMA NINABANDA CRISTHOFER JHAIR", "email": "cristhoferzaruma15@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 168, "id": "0250015815", "name": "ZARUMA NINABANDA MARJORIE ANABEL", "email": "marjoriezaruma2@gmail.com", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 175, "id": "", "name": "MASABANDA PAREDES ISMAEL ALEJANDRO", "email": "", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES (LISTADO FÍSICO GRUPO 1)", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 176, "id": "0250094448", "name": "PARCO MOROCHO KARINA ALEXANDRA", "email": "", "grupo": "Grupo 6", "c1": "Cumplido", "com1": "NUEVO INTEGRANTE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 177, "id": "", "name": "GARCES FONSECA MARIA JOSE", "email": "", "grupo": "Grupo 1", "c1": "Cumplido", "com1": "NUEVO INTEGRANTE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 178, "id": "", "name": "CHIMBO CHIMBO BRYAN FABRICIO", "email": "", "grupo": "Grupo 5", "c1": "Cumplido", "com1": "NUEVO INTEGRANTE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}, {"nroHoja": 179, "id": "0250161122", "name": "VALDIVIEZO ROBALINO CAMILA ALEJANDRA", "email": "", "grupo": "Oficina", "c1": "Cumplido", "com1": "NUEVO INTEGRANTE", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN", "tieneInforme": false, "nota": ""}];
+
+    const STORAGE_KEY = 'jea4_convenio_records_v1';
+    const META_TS_KEY = 'jea4_convenio_meta_ts_v1';
+    const AUTH_STORAGE_KEY = 'jea4_unified_auth_v6';
+    const NTFY_TOPIC_URL = 'https://ntfy.sh/jea_mit_convenio_vuelta_jea4_v1';
+    const CLIENT_ID = 'conv_' + Math.random().toString(36).slice(2, 9);
+    const GROUP_ORDER = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5', 'Grupo 6', 'Oficina', 'Sin grupo'];
+
+    const ADMIN_USERS = {
+      xiomara: { display: 'Xiomara', pass: 'mit1026' },
+      lore: { display: 'Lore', pass: 'mit2025' },
+      lorena: { display: 'Lore', pass: 'mit2025' },
+      alejandro: { display: 'Alejandro', pass: 'mit2026' },
+      alejo: { display: 'Alejandro', pass: 'mit2026' },
+      thalia: { display: 'Thalia', pass: 'mit3026' }
+    };
+
+    let savedRecords = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p) && p.length >= INITIAL_DATA.length) savedRecords = p;
+      }
+    } catch {}
+
+    let savedMetaTs = {};
+    try {
+      const mt = JSON.parse(localStorage.getItem(META_TS_KEY) || '{}');
+      if (mt && typeof mt === 'object') savedMetaTs = mt;
+    } catch {}
+
+    let savedIsAdmin = false;
+    let savedAdminUser = '';
+    try {
+      const a = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+      if (a && typeof a.isAdmin === 'boolean') savedIsAdmin = a.isAdmin;
+      if (a && typeof a.user === 'string' && a.user) savedAdminUser = a.user;
+    } catch {}
+
+    const state = {
+      isAdmin: savedIsAdmin,
+      adminUser: savedAdminUser,
+      records: savedRecords || JSON.parse(JSON.stringify(INITIAL_DATA)),
+      metaTs: savedMetaTs,
+      view: 'con',
+      cumpleFilter: 'all',
+      groupFilter: 'ALL',
+      search: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const isCumple = (r) => norm(r.c1) === 'cumplido';
+
+    function showToast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toast').classList.remove('hidden');
+      $('toast').classList.add('flex');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => $('toast').classList.replace('flex', 'hidden'), 2400);
+    }
+
+    function requireAdmin() {
+      if (state.isAdmin) return true;
+      showToast('🔒 Inicia sesión para editar');
+      $('welcomeAuthModal').classList.replace('hidden', 'flex');
+      return false;
+    }
+
+    // Sincronización delta sin choques
+    let cloudTimer = null;
+    const processedNtfyIds = new Set();
+    const pendingChanges = new Map();
+
+    function markDirty(rec, field) {
+      const sk = String(rec.nroHoja);
+      const ts = Date.now();
+      if (!state.metaTs[sk]) state.metaTs[sk] = {};
+      state.metaTs[sk][field] = ts;
+      if (!pendingChanges.has(sk)) pendingChanges.set(sk, new Set());
+      pendingChanges.get(sk).add(field);
+    }
+
+    function setCloudBadge(saving, text) {
+      $('cloudSyncText').textContent = text;
+      $('cloudSyncDot').className = saving
+        ? 'w-2 h-2 rounded-full bg-cyan-400 animate-ping shrink-0'
+        : 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+    }
+
+    function persistLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+        localStorage.setItem(META_TS_KEY, JSON.stringify(state.metaTs));
+      } catch {}
+    }
+
+    function buildDeltaPayload() {
+      const byShort = new Map(state.records.map(r => [String(r.nroHoja), r]));
+      const items = {};
+      for (const [sk, fields] of pendingChanges.entries()) {
+        const r = byShort.get(sk);
+        if (!r) continue;
+        const mt = state.metaTs[sk] || {};
+        const entry = {};
+        if (fields.has('inf')) { entry.tieneInforme = Boolean(r.tieneInforme); entry.infTs = mt.inf || Date.now(); }
+        if (fields.has('c1')) { entry.c1 = r.c1; entry.c1Ts = mt.c1 || Date.now(); }
+        if (fields.has('nota')) { entry.nota = r.nota || ''; entry.notaTs = mt.nota || Date.now(); }
+        items[sk] = entry;
+      }
+      pendingChanges.clear();
+      return { type: 'jea4_conv_delta_v1', ts: Date.now(), clientId: CLIENT_ID, user: state.adminUser || 'Admin', items };
+    }
+
+    function flushCloud() {
+      if (pendingChanges.size === 0) return;
+      clearTimeout(cloudTimer);
+      try {
+        const payload = buildDeltaPayload();
+        fetch(NTFY_TOPIC_URL, { method: 'POST', body: JSON.stringify(payload), keepalive: true })
+          .then(res => setCloudBadge(false, res.ok ? '☁️ Guardado' : '☁️ Local'))
+          .catch(() => setCloudBadge(false, '☁️ Local'));
+      } catch { setCloudBadge(false, '☁️ Local'); }
+    }
+    window.addEventListener('pagehide', flushCloud);
+
+    function saveState() {
+      persistLocalOnly();
+      if (pendingChanges.size === 0) return;
+      setCloudBadge(true, '☁️ Guardando…');
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(flushCloud, 150);
+    }
+
+    function applyCloudDelta(msg) {
+      if (!msg || msg.type !== 'jea4_conv_delta_v1' || !msg.items) return;
+      const byShort = new Map(state.records.map(r => [String(r.nroHoja), r]));
+      let changed = false;
+      Object.entries(msg.items).forEach(([sk, entry]) => {
+        const r = byShort.get(sk);
+        if (!r) return;
+        if (!state.metaTs[sk]) state.metaTs[sk] = {};
+        const mt = state.metaTs[sk];
+        if (entry.tieneInforme !== undefined && (entry.infTs || 0) > (mt.inf || 0)) {
+          r.tieneInforme = Boolean(entry.tieneInforme); mt.inf = entry.infTs; changed = true;
+        }
+        if (entry.c1 !== undefined && (entry.c1Ts || 0) > (mt.c1 || 0)) {
+          r.c1 = entry.c1; mt.c1 = entry.c1Ts; changed = true;
+        }
+        if (entry.nota !== undefined && (entry.notaTs || 0) > (mt.nota || 0)) {
+          r.nota = entry.nota; mt.nota = entry.notaTs; changed = true;
+        }
+      });
+      if (changed) {
+        persistLocalOnly();
+        render();
+        setCloudBadge(false, '☁️ Guardado');
+      }
+    }
+
+    async function fetchCloudState(manual = false) {
+      if (manual) setCloudBadge(true, '☁️ Sincronizando…');
+      try {
+        const res = await fetch(NTFY_TOPIC_URL + '/json?poll=1&since=all', { cache: 'no-store' });
+        if (res.ok) {
+          const lines = (await res.text()).trim().split('\n').filter(Boolean);
+          for (let i = Math.max(0, lines.length - 250); i < lines.length; i++) {
+            try {
+              const evt = JSON.parse(lines[i]);
+              if (evt && evt.event === 'message' && evt.message && evt.message.startsWith('{')) {
+                if (evt.id && processedNtfyIds.has(evt.id)) continue;
+                const msg = JSON.parse(evt.message);
+                if (evt.id) processedNtfyIds.add(evt.id);
+                if (msg && msg.clientId !== CLIENT_ID) applyCloudDelta(msg);
+              }
+            } catch {}
+          }
+        }
+      } catch {}
+      setCloudBadge(false, '☁️ Guardado');
+      if (manual) showToast('☁️ Datos actualizados');
+    }
+
+    window.__toggleInforme = (nro) => {
+      if (!requireAdmin()) return;
+      const r = state.records.find(x => String(x.nroHoja) === String(nro));
+      if (!r) return;
+      r.tieneInforme = !r.tieneInforme;
+      markDirty(r, 'inf');
+      saveState();
+      render();
+      showToast(r.tieneInforme ? `📄 ${r.name}: Tiene Convenio Vuelta` : `⏳ ${r.name}: No Tiene Convenio Vuelta`);
+    };
+
+    window.__toggleCumple = (nro) => {
+      if (!requireAdmin()) return;
+      const r = state.records.find(x => String(x.nroHoja) === String(nro));
+      if (!r) return;
+      r.c1 = isCumple(r) ? 'No Cumplido' : 'Cumplido';
+      markDirty(r, 'c1');
+      saveState();
+      render();
+      showToast(`${r.name}: ${isCumple(r) ? '✅ Sí Cumple' : '❌ No Cumple'}`);
+    };
+
+    window.__saveNota = (nro, val) => {
+      if (!requireAdmin()) return;
+      const r = state.records.find(x => String(x.nroHoja) === String(nro));
+      if (!r) return;
+      r.nota = String(val || '').trim();
+      markDirty(r, 'nota');
+      saveState();
+      render();
+      showToast(r.nota ? '📝 Nota guardada' : '📝 Nota eliminada');
+    };
+
+    function highlight(text, q) {
+      if (!q) return esc(text);
+      const n = norm(text);
+      const idx = n.indexOf(q);
+      if (idx < 0) return esc(text);
+      return esc(text.slice(0, idx)) + '<mark>' + esc(text.slice(idx, idx + q.length)) + '</mark>' + esc(text.slice(idx + q.length));
+    }
+
+    function renderPersonList(list, q, showInfBadge = false) {
+      if (!list.length) {
+        return `<div class="p-5 text-center text-xs font-bold text-slate-400">No hay integrantes en esta categoría.</div>`;
+      }
+      const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      return sorted.map((r, idx) => {
+        const cumple = isCumple(r);
+        const tiene = Boolean(r.tieneInforme);
+        return `
+          <div class="p-3 sm:p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums mt-0.5">${idx + 1}</span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <p class="text-[13px] sm:text-sm font-extrabold text-slate-900 leading-snug break-words">${highlight(r.name, q)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="text-slate-500 font-mono">C.I. ${highlight(r.id || '—', q)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-extrabold">${esc(r.grupo || 'Sin grupo')}</span>
+                  ${showInfBadge ? `<span class="px-2 py-0.5 rounded-full font-extrabold ${tiene ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-800'}">${tiene ? '📑 Tiene Convenio' : '⏳ No Tiene'}</span>` : ''}
+                  <button type="button" onclick="window.__toggleCumple('${r.nroHoja}')"
+                          class="px-2 py-0.5 rounded-full border font-extrabold cursor-pointer ${cumple ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300'}">
+                    ${cumple ? '✅ Sí Cumple' : '❌ No Cumple'}
+                  </button>
+                </div>
+                <input type="text" value="${esc(r.nota || '')}" placeholder="📝 Nota rápida (opcional)..."
+                       onchange="window.__saveNota('${r.nroHoja}', this.value)"
+                       class="w-full sm:max-w-xs h-7 px-2.5 rounded-lg bg-slate-50 border border-slate-200 focus:border-slate-900 text-[11px] font-semibold text-slate-800 outline-none" />
+              </div>
+            </div>
+            <button type="button" onclick="window.__toggleInforme('${r.nroHoja}')"
+                    class="h-9 px-3.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
+                      tiene
+                        ? 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100'
+                        : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    }">
+              ${tiene ? '↩ Pasar a No Tiene' : '📑 Marcar Tiene Convenio'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGroupFilterBar() {
+      const counts = { ALL: state.records.length };
+      GROUP_ORDER.forEach(g => counts[g] = 0);
+      state.records.forEach(r => {
+        const g = r.grupo || 'Sin grupo';
+        counts[g] = (counts[g] || 0) + 1;
+      });
+      $('groupFilterBar').innerHTML = [
+        { key: 'ALL', label: `Todos (${counts.ALL})` },
+        ...GROUP_ORDER.filter(g => counts[g] > 0).map(g => ({
+          key: g,
+          label: `${g === 'Oficina' ? '🏢 Oficina' : g} (${counts[g]})`
+        }))
+      ].map(p => `
+        <button type="button" data-g="${esc(p.key)}"
+                class="g-filter-btn shrink-0 h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer ${
+                  state.groupFilter === p.key ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200'
+                }">${esc(p.label)}</button>
+      `).join('');
+      $('groupFilterBar').querySelectorAll('.g-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.groupFilter = btn.dataset.g; render(); });
+      });
+    }
+
+    function render() {
+      const all = state.records;
+      const total = all.length || 1;
+      const allCon = all.filter(r => r.tieneInforme);
+      const allSin = all.filter(r => !r.tieneInforme);
+      const allCumplen = all.filter(isCumple);
+
+      $('kpiTotal').textContent = all.length;
+      $('kpiConInf').textContent = allCon.length;
+      $('kpiConInfPct').textContent = ((allCon.length / total) * 100).toFixed(1) + '%';
+      $('kpiSinInf').textContent = allSin.length;
+      $('kpiSinInfPct').textContent = ((allSin.length / total) * 100).toFixed(1) + '%';
+      $('kpiCumplen').textContent = allCumplen.length;
+      $('kpiNoCumplenBadge').textContent = `${all.length - allCumplen.length} no cumplen`;
+
+      $('tabCountCon').textContent = allCon.length;
+      $('tabCountSin').textContent = allSin.length;
+      $('tabCountBoth').textContent = all.length;
+
+      const q = norm(state.search);
+      $('btnClearSearch').classList.toggle('hidden', !state.search);
+      $('btnClearSearch').classList.toggle('flex', !!state.search);
+
+      renderGroupFilterBar();
+
+      const byGroup = (r) => state.groupFilter === 'ALL' || (r.grupo || 'Sin grupo') === state.groupFilter;
+      const byCumple = (r) => state.cumpleFilter === 'all' || (state.cumpleFilter === 'si' ? isCumple(r) : !isCumple(r));
+      const bySearch = (r) => !q || norm(r.name).includes(q) || norm(r.id).includes(q) || norm(r.grupo).includes(q) || norm(r.nota).includes(q);
+
+      const isSearching = q.length > 0;
+      $('sectionGlobalSearch').classList.toggle('hidden', !isSearching);
+      $('sectionConInforme').classList.toggle('hidden', isSearching || !(state.view === 'con' || state.view === 'both'));
+      $('sectionSinInforme').classList.toggle('hidden', isSearching || !(state.view === 'sin' || state.view === 'both'));
+
+      if (isSearching) {
+        const matches = all.filter(bySearch);
+        $('headerCountGlobal').textContent = matches.length;
+        $('containerGlobal').innerHTML = renderPersonList(matches, q, true);
+        return;
+      }
+
+      const conFiltered = allCon.filter(r => byGroup(r) && byCumple(r));
+      const sinFiltered = allSin.filter(r => byGroup(r) && byCumple(r));
+
+      const conSi = conFiltered.filter(isCumple);
+      const conNo = conFiltered.filter(r => !isCumple(r));
+      const sinSi = sinFiltered.filter(isCumple);
+      const sinNo = sinFiltered.filter(r => !isCumple(r));
+
+      $('headerCountCon').textContent = conFiltered.length;
+      $('headerCountSin').textContent = sinFiltered.length;
+      $('countConSi').textContent = conSi.length;
+      $('countConNo').textContent = conNo.length;
+      $('countSinSi').textContent = sinSi.length;
+      $('countSinNo').textContent = sinNo.length;
+
+      $('boxConCumplen').classList.toggle('hidden', state.cumpleFilter === 'no');
+      $('boxConNoCumplen').classList.toggle('hidden', state.cumpleFilter === 'si');
+      $('boxSinCumplen').classList.toggle('hidden', state.cumpleFilter === 'no');
+      $('boxSinNoCumplen').classList.toggle('hidden', state.cumpleFilter === 'si');
+
+      $('listConSi').innerHTML = renderPersonList(conSi, '', false);
+      $('listConNo').innerHTML = renderPersonList(conNo, '', false);
+      $('listSinSi').innerHTML = renderPersonList(sinSi, '', false);
+      $('listSinNo').innerHTML = renderPersonList(sinNo, '', false);
+    }
+
+    function generatePdf(mode) {
+      if (!window.jspdf || !window.jspdf.jsPDF) return window.print();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const all = state.records;
+      const con = all.filter(r => r.tieneInforme).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const sin = all.filter(r => !r.tieneInforme).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      let y = 14;
+
+      function addBlock(title, list, color) {
+        if (y > 245) { doc.addPage(); y = 14; }
+        doc.setFillColor(...color);
+        doc.rect(12, y, 186, 12, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(`${title} (${list.length})`, 16, y + 7.8);
+        y += 15;
+        doc.autoTable({
+          startY: y,
+          margin: { left: 12, right: 12 },
+          head: [['N°', 'Apellidos y Nombres', 'Cédula', 'Grupo', 'Cumple', 'Nota']],
+          body: list.length ? list.map((r, i) => [String(i + 1), r.name, r.id || '—', r.grupo || 'Sin grupo', isCumple(r) ? 'SÍ CUMPLE' : 'NO CUMPLE', r.nota || '']) : [['—', 'Sin registros', '', '', '', '']],
+          theme: 'grid',
+          styles: { fontSize: 7.8, cellPadding: 1.7 },
+          headStyles: { fillColor: color, textColor: [255, 255, 255] }
+        });
+        y = doc.lastAutoTable.finalY + 7;
+      }
+
+      if (mode === 'con' || mode === 'both') {
+        addBlock('TIENEN CONVENIO · SÍ CUMPLEN', con.filter(isCumple), [5, 150, 105]);
+        addBlock('TIENEN CONVENIO · NO CUMPLEN', con.filter(r => !isCumple(r)), [225, 29, 72]);
+      }
+      if (mode === 'sin' || mode === 'both') {
+        if (mode === 'both') { doc.addPage(); y = 14; }
+        addBlock('NO TIENEN CONVENIO · SÍ CUMPLEN', sin.filter(isCumple), [16, 185, 129]);
+        addBlock('NO TIENEN CONVENIO · NO CUMPLEN', sin.filter(r => !isCumple(r)), [190, 18, 60]);
+      }
+      doc.save(`CONVENIO_VUELTA_JEA4_${mode.toUpperCase()}.pdf`);
+      showToast('📄 PDF descargado');
+    }
+
+    function downloadExcel() {
+      if (!window.XLSX) return;
+      const wb = XLSX.utils.book_new();
+      const fmt = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((r, i) => ({
+        'N°': i + 1,
+        'Apellidos y Nombres': r.name,
+        'Cédula': r.id || '',
+        'Grupo': r.grupo || 'Sin grupo',
+        'Informe': r.tieneInforme ? 'TIENE CONVENIO' : 'NO TIENE CONVENIO',
+        'Cumplimiento': isCumple(r) ? 'SÍ CUMPLE' : 'NO CUMPLE',
+        'Nota': r.nota || ''
+      }));
+      const con = state.records.filter(r => r.tieneInforme);
+      const sin = state.records.filter(r => !r.tieneInforme);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(state.records)), 'TODOS_175');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(con.filter(isCumple))), 'TIENEN_SI_CUMPLEN');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(con.filter(r => !isCumple(r)))), 'TIENEN_NO_CUMPLEN');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(sin.filter(isCumple))), 'NO_TIENEN_SI_CUMPLEN');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(sin.filter(r => !isCumple(r)))), 'NO_TIENEN_NO_CUMPLEN');
+      XLSX.writeFile(wb, 'CONTROL_CONVENIO_VUELTA_JEA4.xlsx');
+      showToast('📊 Excel descargado');
+    }
+
+    async function copyWhatsApp(hasInf) {
+      const list = state.records.filter(r => Boolean(r.tieneInforme) === hasInf).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const si = list.filter(isCumple);
+      const no = list.filter(r => !isCumple(r));
+      const lines = [hasInf ? `*📑 TIENEN CONVENIO VUELTA (${list.length})*` : `*⏳ NO TIENEN CONVENIO VUELTA (${list.length})*`];
+      lines.push(`
+*✅ SÍ CUMPLEN (${si.length}):*`);
+      si.forEach((r, i) => lines.push(`${i + 1}. ${r.name} (${r.grupo || 'Sin grupo'})`));
+      lines.push(`
+*❌ NO CUMPLEN (${no.length}):*`);
+      no.forEach((r, i) => lines.push(`${i + 1}. ${r.name} (${r.grupo || 'Sin grupo'})`));
+      try { await navigator.clipboard.writeText(lines.join('\n')); showToast('📋 Copiado para WhatsApp'); } catch {}
+    }
+
+    function updateAuthUI() {
+      $('authHeaderIcon').textContent = state.isAdmin ? '👑' : '🔒';
+      $('authHeaderText').textContent = state.isAdmin ? (state.adminUser || 'Admin') : 'Iniciar sesión';
+      $('btnLogoutHeader').classList.toggle('hidden', !state.isAdmin);
+      $('btnLogoutHeader').classList.toggle('flex', state.isAdmin);
+    }
+
+    document.querySelectorAll('.pick-user-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('loginUsername').value = btn.dataset.pickUser;
+        $('loginPassword').focus();
+      });
+    });
+
+    window.__submitAdminLogin = () => {
+      const u = norm($('loginUsername').value);
+      const p = ($('loginPassword').value || '').replace(/\s+/g, '').toLowerCase();
+      const entry = ADMIN_USERS[u];
+      if (entry && entry.pass === p) {
+        state.isAdmin = true;
+        state.adminUser = entry.display;
+        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: true, user: entry.display })); } catch {}
+        $('welcomeAuthModal').classList.replace('flex', 'hidden');
+        $('loginErrorMsg').classList.add('hidden');
+        $('loginPassword').value = '';
+        updateAuthUI();
+        render();
+        showToast(`👋 ¡Bienvenid@, ${entry.display}!`);
+      } else {
+        $('loginErrorMsg').classList.remove('hidden');
+      }
+    };
+
+    function logoutAdmin() {
+      state.isAdmin = false;
+      state.adminUser = '';
+      try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
+      updateAuthUI();
+      showToast('🚪 Sesión cerrada');
+      $('welcomeAuthModal').classList.replace('hidden', 'flex');
+    }
+
+    $('btnAuthHeader').addEventListener('click', () => {
+      if (state.isAdmin) logoutAdmin();
+      else $('welcomeAuthModal').classList.replace('hidden', 'flex');
+    });
+    $('btnLogoutHeader').addEventListener('click', logoutAdmin);
+    $('btnEnterGuestMode').addEventListener('click', () => {
+      state.isAdmin = false;
+      try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ isAdmin: false })); } catch {}
+      $('welcomeAuthModal').classList.replace('flex', 'hidden');
+      updateAuthUI();
+    });
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        const base = 'view-btn h-9 px-3 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center';
+        document.querySelectorAll('.view-btn').forEach(b => {
+          const a = b.dataset.view === state.view;
+          if (b.dataset.view === 'con') b.className = a ? `${base} bg-emerald-600 text-white` : `${base} bg-emerald-50 text-emerald-900 border border-emerald-300`;
+          else if (b.dataset.view === 'sin') b.className = a ? `${base} bg-rose-600 text-white` : `${base} bg-rose-50 text-rose-900 border border-rose-300`;
+          else b.className = a ? `${base} bg-slate-900 text-white` : `${base} bg-white text-slate-700 border border-slate-200`;
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('.cumple-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cumpleFilter = btn.dataset.cumple;
+        const base = 'cumple-btn shrink-0 h-8 px-3 rounded-xl text-xs font-extrabold cursor-pointer';
+        document.querySelectorAll('.cumple-btn').forEach(b => {
+          const a = b.dataset.cumple === state.cumpleFilter;
+          if (b.dataset.cumple === 'si') b.className = a ? `${base} bg-emerald-600 text-white` : `${base} bg-emerald-50 text-emerald-900 border border-emerald-300`;
+          else if (b.dataset.cumple === 'no') b.className = a ? `${base} bg-rose-600 text-white` : `${base} bg-rose-50 text-rose-900 border border-rose-300`;
+          else b.className = a ? `${base} bg-slate-900 text-white` : `${base} bg-white text-slate-700 border border-slate-200`;
+        });
+        render();
+      });
+    });
+
+    $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; render(); });
+    $('btnClearSearch').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    $('btnClearSearchBanner').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    $('btnCloudSyncStatus').addEventListener('click', () => fetchCloudState(true));
+    $('btnPdfGeneral').addEventListener('click', () => generatePdf('both'));
+    $('btnCardPdfCon').addEventListener('click', () => generatePdf('con'));
+    $('btnPdfConSection').addEventListener('click', () => generatePdf('con'));
+    $('btnCardPdfSin').addEventListener('click', () => generatePdf('sin'));
+    $('btnPdfSinSection').addEventListener('click', () => generatePdf('sin'));
+    $('btnExcelHeader').addEventListener('click', downloadExcel);
+    $('btnCopyCon').addEventListener('click', () => copyWhatsApp(true));
+    $('btnCopySin').addEventListener('click', () => copyWhatsApp(false));
+
+    updateAuthUI();
+    render();
+    fetchCloudState(false);
+    setInterval(() => { if (document.visibilityState === 'visible') fetchCloudState(false); }, 15000 + Math.floor(Math.random() * 4000));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') fetchCloudState(false); });
+  })();
+  </script>
+</body>
+</html>
