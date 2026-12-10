@@ -288,7 +288,7 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${ok ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
                 ${ok ? '✅ Cumplido' : '❌ No Cumplido'}
               </span>
-              ${r.tieneConvenio ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">✅ Convenio</span>` : ''}
+              ${r.tieneConvenio ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">✅ Informe</span>` : ''}
             </div>
           </div>
         `;
@@ -376,7 +376,7 @@
       const wb = XLSX.utils.book_new();
       const fmt = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((r, i) => ({
         'N°': i + 1, 'Nombres': r.name, 'Cédula': r.id, 'Nuevo': r.esNuevo ? 'SÍ' : 'NO',
-        'Primer Cumplimiento': r.c1, 'Convenio': r.tieneConvenio ? 'SÍ' : 'NO', 'Com. Primer Cumplimiento': r.com1,
+        'Primer Cumplimiento': r.c1, 'Informe': r.tieneConvenio ? 'SÍ' : 'NO', 'Com. Primer Cumplimiento': r.com1,
         'Grupo': r.grupo || '', 'Programa': r.programa, 'Supervisor': r.supervisor
       }));
       const pdfOnly = DATA.filter(r => !r.esNuevo);
