@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#060a13" />
+  <title>Validados Plan de Gobierno — JÓVENES EN ACCIÓN 4 | MIT</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bg-dot-pattern {
+      background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .liquid-glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.08);
+    }
+    .dark-liquid-header {
+      background: linear-gradient(135deg, #060a13 0%, #0b1325 55%, #0f172a 100%);
+    }
+    mark {
+      background: rgba(251, 191, 36, 0.38);
+      color: inherit;
+      border-radius: 4px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-dot-pattern">
+
+  <header class="dark-liquid-header text-white border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 pb-12 sm:pt-6 sm:pb-14">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 text-center lg:text-left">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold text-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>MIT · PLAN DE GOBIERNO · JÓVENES EN ACCIÓN 4</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-3xl font-extrabold tracking-tight text-white">
+            REPORTE OFICIAL DE VALIDADOS
+          </h1>
+          <p class="text-slate-300 text-xs sm:text-sm">
+            Supervisor: <strong class="text-emerald-300">AGUACHELA PAUCAR EDISON ADRIAN</strong> · Reporte 10/12/2026 (168 registros)
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2 w-full lg:w-auto no-print">
+          <button id="btnPdfAll" type="button"
+                  class="h-10 px-3.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📄 PDF Completo</span>
+          </button>
+          <button id="btnExcel" type="button"
+                  class="h-10 px-3.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+            <span>📊 Excel (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tarjetas KPI -->
+  <section class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 -mt-8 relative z-20">
+    <div class="liquid-glass rounded-3xl p-3.5 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">📋 Total Reporte</p>
+          <p id="kpiTotal" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums mt-1 leading-none">168</p>
+          <p class="text-[11px] text-slate-500 font-semibold mt-1.5">Jóvenes en Acción 4</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-emerald-50/90 border-2 border-emerald-400 text-center flex flex-col items-center justify-between">
+          <div class="w-full">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">✅ Validados (Cumplido)</p>
+            <p id="kpiVal" class="font-display text-3xl font-extrabold text-emerald-700 tabular-nums mt-1 leading-none">151</p>
+            <span id="kpiValPct" class="mt-1.5 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 tabular-nums"></span>
+          </div>
+          <button id="btnPdfVal" type="button" class="no-print mt-2 w-full py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">📄 PDF Validados</button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-rose-50/90 border-2 border-rose-400 text-center flex flex-col items-center justify-between">
+          <div class="w-full">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">❌ No Validados (No Cumplido)</p>
+            <p id="kpiNoVal" class="font-display text-3xl font-extrabold text-rose-600 tabular-nums mt-1 leading-none">17</p>
+            <span id="kpiNoValPct" class="mt-1.5 inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 tabular-nums"></span>
+          </div>
+          <button id="btnPdfNoVal" type="button" class="no-print mt-2 w-full py-1.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold cursor-pointer">📄 PDF No Validados</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buscador y Pestañas -->
+  <div class="sticky top-2 z-30 mt-3.5 px-3.5 sm:px-6 max-w-5xl w-full mx-auto no-print">
+    <div class="liquid-glass rounded-2xl p-2.5 sm:p-3 space-y-2.5 shadow-md">
+      <div class="relative flex items-center">
+        <input id="searchInput" type="search" autocomplete="off"
+               placeholder="🔍 Buscar en general por nombre, cédula o comentario…"
+               class="w-full h-10 px-3.5 pr-9 rounded-xl bg-white border border-slate-200 focus:border-slate-900 text-sm font-semibold text-slate-900 outline-none" />
+        <button id="btnClearSearch" type="button"
+                class="hidden absolute right-2 w-7 h-7 rounded-lg bg-slate-100 text-slate-600 items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+        <button type="button" data-view="both" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-slate-900 text-white cursor-pointer">
+          📋 Ver Ambos Apartados (168)
+        </button>
+        <button type="button" data-view="val" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-900 border border-emerald-300 cursor-pointer">
+          ✅ Solo Validados (151)
+        </button>
+        <button type="button" data-view="noval" class="view-btn h-9 px-3 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-900 border border-rose-300 cursor-pointer">
+          ❌ Solo No Validados (17)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-16 space-y-5">
+
+    <!-- Búsqueda Global -->
+    <section id="sectionGlobalSearch" class="hidden space-y-3">
+      <div class="rounded-3xl bg-white border-2 border-slate-800 shadow-sm overflow-hidden">
+        <div class="dark-liquid-header text-white px-4 py-3 flex items-center justify-between gap-2">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">🔍 RESULTADOS (<span id="countGlobal">0</span>)</h2>
+          <button id="btnClearBanner" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer">✕ Limpiar</button>
+        </div>
+        <div id="listGlobal" class="divide-y divide-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- Apartado 1: Validados -->
+    <section id="sectionVal" class="space-y-3">
+      <div class="rounded-3xl bg-white border-2 border-emerald-400 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">✅ VALIDADOS · CUMPLIDO (<span id="countVal">151</span>)</h2>
+          <div class="grid grid-cols-2 sm:flex gap-1.5 no-print">
+            <button id="btnCopyVal" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer">📋 Copiar</button>
+            <button id="btnPdfValSec" type="button" class="h-8 px-3 rounded-xl bg-white text-emerald-900 text-xs font-extrabold cursor-pointer">📄 PDF</button>
+          </div>
+        </div>
+        <div id="listVal" class="divide-y divide-slate-200"></div>
+      </div>
+    </section>
+
+    <!-- Apartado 2: No Validados -->
+    <section id="sectionNoVal" class="space-y-3">
+      <div class="rounded-3xl bg-white border-2 border-rose-400 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-rose-600 to-red-600 text-white px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-center sm:text-left">
+          <h2 class="font-display text-base sm:text-xl font-extrabold">❌ NO VALIDADOS · NO CUMPLIDO (<span id="countNoVal">17</span>)</h2>
+          <div class="grid grid-cols-2 sm:flex gap-1.5 no-print">
+            <button id="btnCopyNoVal" type="button" class="h-8 px-3 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer">📋 Copiar</button>
+            <button id="btnPdfNoValSec" type="button" class="h-8 px-3 rounded-xl bg-white text-rose-900 text-xs font-extrabold cursor-pointer">📄 PDF</button>
+          </div>
+        </div>
+        <div id="listNoVal" class="divide-y divide-slate-200"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-3.5 right-3.5 sm:left-auto sm:right-5 sm:max-w-sm z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl">
+    <span class="text-emerald-400 font-black">✓</span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const DATA = [{"nro": 1, "name": "PUNGAÑA LLUMITAXI ROLANDO REMIGIO", "id": "0202362133", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 2, "name": "MANOBANDA CANDO JONNATHAN RIQUELME", "id": "0250344868", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 3, "name": "ALBARACIN MOLINA ALISSON NOELIA", "id": "1755448550", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 4, "name": "PUMA LAZO GALO ISMAEL", "id": "0250228517", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 5, "name": "SISA MICHUY STALYN MATEO", "id": "0202523957", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 6, "name": "TOAPANTA GARCIA SHIRLEY ANAI", "id": "0250149846", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 7, "name": "MULLO CHIMBO SARA INES", "id": "0250294386", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 8, "name": "MALAN YANEZ ERIK ALEXANDER", "id": "0250198017", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 9, "name": "GUAQUIPANA PATIN DIOCELINA MARIBEL", "id": "0250042017", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 10, "name": "BONILLA ARGUELLO MELANY CRISTINA", "id": "0250040078", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 11, "name": "FOGACHO GUINGLA MIRIAM ALEXANDRA", "id": "0202405494", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 12, "name": "COLES PATIN CRISTHIAN WILFRIDO", "id": "0250313772", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 13, "name": "ORTIZ AUCATOMA ALEX ISAAC", "id": "0250054616", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 14, "name": "ANDRADE PACHERRIS KEVIN ANDRES", "id": "1250181607", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 15, "name": "SOLANO GARCIA KEVIN DAVID", "id": "0250145919", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 16, "name": "GUAMBUGUETE GUAMBUGUETE JUAN BLADIMIR", "id": "1751335249", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 17, "name": "VELOZ SOLIS JOSELYN MABEL", "id": "0250147337", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 18, "name": "CURAY IZA ALISON NICOLE", "id": "1805768890", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 19, "name": "MUESES SILVA FERNANDA CAMILA", "id": "1756150395", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 20, "name": "CHIMBORAZO GUTIERREZ WELINGTON JHOEL", "id": "0250155413", "c1": "Cumplido", "com1": "si cumple", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 21, "name": "BAYAS BAYAS LISETH CAROLINA", "id": "0250282100", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 22, "name": "PEREZ PASTO ANDREA KAROLINA", "id": "0250160744", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 23, "name": "PATIN GUARANDA PEDRO ENRIQUE", "id": "0250245685", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 24, "name": "TAPUY TAPUY JORGE", "id": "1501194706", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 25, "name": "ORTA CADENA CHRISTOPHER JOEL", "id": "2250040165", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 26, "name": "MARIN QUINTANILLA CARLOS MESIAS", "id": "1851031599", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 27, "name": "ZARUMA NINABANDA CRISTHOFER JHAIR", "id": "0202337226", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 28, "name": "BAYAS QUINGAGUANO CAROLINA JENNIFER", "id": "0250355484", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 29, "name": "VALVERDE VALVERDE JORGE ALEXANDER", "id": "0250147956", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 30, "name": "CHACHA GAVILAN JESSICA PIEDAD", "id": "0202666723", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 31, "name": "ANDACHI OROZCO SHEYLA NICOLE", "id": "0250256427", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 32, "name": "LOPEZ TORRES DIANA ELIZABETH", "id": "0250173150", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 33, "name": "GAGLAY CHARIGUAMAN EDDY ARIEL", "id": "0250058666", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 34, "name": "AGUILAR GALLO OSCAR MAURICIO", "id": "0250305927", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 35, "name": "ORDOÑEZ CORONEL JESSICA DE LOS ANGELES", "id": "1106244823", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 36, "name": "VALVERDE VALVERDE LUIS EDUARDO", "id": "0202662185", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 37, "name": "GUAMAN SALTOS LUIS ARMANDO", "id": "0250307485", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 38, "name": "GAVILANEZ CHILENO CRISTHIAN MAURICIO", "id": "0202465688", "c1": "Cumplido", "com1": "si cumple con las actvidades", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 39, "name": "VELOZ SILVA JESSICA ROXANA", "id": "0202525242", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 40, "name": "LARA VASCONEZ IRMA EUGENIA", "id": "0202474748", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 41, "name": "PACA OCHOG DEISY ALICIA", "id": "0605036607", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 42, "name": "CHIMBO CHIMBORAZO JENYFFER VANESA", "id": "0202655783", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 43, "name": "MOYA ESPIN ANDERSON LENIN", "id": "0250229887", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 44, "name": "YAGUACHE CASTILLO LESLIE DANIELA", "id": "0504074352", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 45, "name": "CORAIZACA AMANGANDI ADAMARIS NOEMI", "id": "1752542900", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 46, "name": "CONDEMAITA PACHUCHO KEVIN ARIEL", "id": "0202700241", "c1": "Cumplido", "com1": "", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 47, "name": "CHIMBO PASTO RAUL OSWALDO", "id": "0202579256", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 48, "name": "TENELEMA AREVALO NIDIA ELIZABETH", "id": "0250099959", "c1": "Cumplido", "com1": "SI CUMPLE", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 49, "name": "REA LUMBI NEYSSER FABIAN", "id": "0250140779", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 50, "name": "GAIBOR NARANJO RICHARD ALEXANDER", "id": "1752651420", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 51, "name": "CHIMBOLEMA AGUALSACA MARIO DAVID", "id": "0250308517", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 52, "name": "AGUAS ZAMBRANO EMERSON SAMUEL", "id": "1729915510", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 53, "name": "AREVALO PACHALA ALEXANDER RAUL", "id": "0250231032", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 54, "name": "TARIS MUGUICHA ANDREA PAULETH", "id": "0250261138", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 55, "name": "SISA LUMBI LEYDI BELEN", "id": "0202174413", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 56, "name": "CAIZA CASTILLO NATALY MISHELL", "id": "0605828599", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 57, "name": "ASITUMBAY MANOBANDA CRISTHIAN OSWALDO", "id": "0250072329", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 58, "name": "CHACON HERRERA NOE SEBASTIAN", "id": "0504870320", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 59, "name": "MOPOSITA CHELA MAURICIO DANIEL", "id": "0250260254", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 60, "name": "RAMIREZ POMA THALIA CRISTEL", "id": "0202495198", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 61, "name": "ACAN PALAG ERICK ABRAHAM", "id": "0605336775", "c1": "Cumplido", "com1": "SI CUMPLE", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 62, "name": "SISA REA FANNY NATALY", "id": "0202678330", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 63, "name": "RUMITAXI GAVILAN ELISA LISSETH", "id": "0250148715", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 64, "name": "ZARUMA NINABANDA MARJORIE ANABEL", "id": "0250015815", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 65, "name": "RAMIREZ CAMBO JEFFERSON DANIEL", "id": "0250325321", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 66, "name": "MOPOSITA TARIS LUIS MEDARDO", "id": "0202292371", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 67, "name": "ATACHE TAPUY DANA VERENICE", "id": "1500848252", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 68, "name": "PEREZ PASTO JENIFER", "id": "0250180908", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 69, "name": "VALLE SOLARTE FRANCIS CAMILA", "id": "0250128741", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 70, "name": "CHELA CHIMBO JAIME GUSTAVO", "id": "0202667010", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 71, "name": "TAPUY ALVARADO VALERY DAMARIS", "id": "1550255754", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 72, "name": "PACHA REMACHE JONATHAN ROBERTO", "id": "0202670949", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 73, "name": "CORDOVILLA CAMPOVERDE XIOMARA ESTEFANIA", "id": "0250358116", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 74, "name": "QUINATOA QUINATOA GABRIEL ORLANDO", "id": "1850417484", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 75, "name": "CHACHA CHIMBO LEONEL FABRICIO", "id": "0250178530", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 76, "name": "MALIZA CALUÑA ERIK ISMAEL", "id": "0250004256", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 77, "name": "GARCES FONSECA DAYANA MISCHELL", "id": "0250285434", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 78, "name": "YUMBAY REMACHE ANDY FABRICIO", "id": "0250352499", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 79, "name": "CHAVEZ AGUACHELA EMELY JAMILETH", "id": "0250062031", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 80, "name": "SISA SANTILLAN ALEXANDER XAVIER", "id": "0250311636", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 81, "name": "GARCIA CRUZ JULY TATIANA", "id": "2300136559", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 82, "name": "PATIN PASTO MARIA ESTHELA", "id": "0250257367", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 83, "name": "YAUQUI USHCA ALEX REMIGIO", "id": "0250187291", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 84, "name": "PONCE CHILENO DANY WIDISON", "id": "0202669586", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 85, "name": "MONTOYA AGUILAR EDWIN FREDDY", "id": "0250001401", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 86, "name": "CHIMBO PATIN JESSENIA MARILU", "id": "0250281367", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 87, "name": "GUAMAN CHIMBORAZO MARIO JESUS", "id": "0250087871", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 88, "name": "ENCALADA GUAMAN JOSE ANDRES", "id": "0202472270", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 89, "name": "SUAREZ GUALINGA FRIXON JAIR", "id": "1650152604", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 90, "name": "GAGLAY GAGLAY LENIN DANIEL", "id": "0202667903", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 91, "name": "YUMBAY REMACHE EDISON WILFRIDO", "id": "0250326923", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 92, "name": "TUALOMBO TARIS SEGUNDO MANUEL", "id": "0202495297", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 93, "name": "CHACHA GAVILAN WILLIAN FABIAN", "id": "0202684882", "c1": "Cumplido", "com1": "si cumple con las actividades", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 94, "name": "GUANIN ESPIN DIANA GISSEL", "id": "1850507300", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 95, "name": "RECALDE IMBAQUINGO BYRON JAVIER", "id": "1550191579", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 96, "name": "MASABANDA PAREDES MARIA EMILIA", "id": "1805063706", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 97, "name": "CHARCO PACA DINA LIZBETH", "id": "0605996420", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 98, "name": "SEGOVIA RUBIO TATIANA PAULINA", "id": "0504139718", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 99, "name": "PATI UNKUCH MAYORIN JULIANA", "id": "1400990683", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 100, "name": "FOGACHO GUINGLA ELVA DE LOURDDES", "id": "0202404505", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 101, "name": "CHACHA PATIN INES NATALY", "id": "0250115565", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 102, "name": "POMA PASTO ANDDY JHOSUE", "id": "0202706081", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 103, "name": "TANDAPILCO MATAVACA EDGAR ROLANDO", "id": "0202370250", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 104, "name": "MOREIRA GUARANGA CHRIS MAIBET", "id": "2351099573", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 105, "name": "BARRAGAN POVEDA LORENA MARIUXY", "id": "0250148475", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 106, "name": "REA GAVILAN VILMA JANNETH", "id": "0202665477", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 107, "name": "ANGULO SOLANO RONNY SEBASTIAN", "id": "1208450328", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 108, "name": "CHIMBOLEMA MUYULEMA MONICA MARGOTH", "id": "0250302353", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 109, "name": "CASPI HURTADO MAYERLY ABIGAIL", "id": "0202398079", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 110, "name": "PUNINA ESPIN MARIA DE LOS ANGELES", "id": "0250069093", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 111, "name": "REA PUNINA MISHEL MICAELA", "id": "0202365953", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 112, "name": "AGUALONGO ESTRADA NAJERLY FERNANDA", "id": "0250203577", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 113, "name": "AGUIRRE ESPIN FANNY MAGALY", "id": "0250030780", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 114, "name": "JAMA YAMUCA LINDSAY YUMSUN", "id": "1208047967", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 115, "name": "GAIBOR GUEVARA LIZETH KATHERINE", "id": "0202432696", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 116, "name": "REA POMA CRISTHIAN FERNANDO", "id": "0250055084", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 117, "name": "RUIZ PADILLA MARLON EDUARDO", "id": "0202341434", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 118, "name": "GUAMAN SALTOS FIORELA JAMILEX", "id": "0250303179", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 119, "name": "CAYAMBE LATA OMAR JAVIER", "id": "0605522283", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 120, "name": "BARRAGAN NARANJO MARILYN PAULETTE", "id": "0250066016", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 121, "name": "REA REA LORENA ESTEFANIA", "id": "0250229721", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 122, "name": "BRONCANO LLUMIGUANO JEAMPIER ALEXANDER", "id": "0250144409", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 123, "name": "ALBAN MENDOZA GEOCONDA LORENA", "id": "1250553201", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 124, "name": "AGUA FERNANDES BRYAN STALYN", "id": "0250064177", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 125, "name": "REA SANTILLAN STALYN MAURICIO", "id": "0202688420", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 126, "name": "SOTO JARA IVY JACKYE", "id": "0958008815", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 127, "name": "ROCHINA REA OLIVER ALEXANDER", "id": "2150214662", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 128, "name": "PASTO PATIN JUAN DAVID", "id": "0202699575", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 129, "name": "PARRAGA BARZALLO ANTHONY FRANCISCO", "id": "0706755733", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 130, "name": "RAMOS JIMENEZ MERCEDES GUADALUPE", "id": "1850457357", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 131, "name": "MARTINEZ CHICO LUIS MIGUEL", "id": "0202291209", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 132, "name": "BARRAGAN ZURITA ARIANA SOFIA", "id": "1727734871", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 133, "name": "CHULCO LLUMITAXI ERIKA JIMENA", "id": "0250162781", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 134, "name": "CANDO TENEMAZA JEFERSON ALEXANDER", "id": "0604879734", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 135, "name": "CEFLA YAMASCA DANIELA LISBETH", "id": "1757210909", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 136, "name": "GUAMAN CHORA MAYRA CRISTINA", "id": "0250096401", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 137, "name": "SISA HURTADO CARLOS ALEJANDRO", "id": "0250143153", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 138, "name": "CHIMBORAZO PUNINA ZOILA MARIELA", "id": "0250365103", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 139, "name": "MALIZA CALUÑA ISAAC ALEJANDRO", "id": "0250157252", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 140, "name": "AREVALO TENELEMA WASHINGTON JOSUE", "id": "0202513073", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 141, "name": "QUINATOA HURTADO ERICK RENATO", "id": "0202702999", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 142, "name": "CHACHA AGUALONGO DARWIN SEBASTIAN", "id": "1754927844", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 143, "name": "OCHOA ROSERO EVELIN MADELEINE", "id": "2101072557", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 144, "name": "LARA PLAZA MISHELLE ESTHEFANIA", "id": "0250143500", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 145, "name": "MANOBANDA QUINALOA NATHALI TATIANA", "id": "0202664009", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 146, "name": "CHAMORRO AGUILAR EVELYN KARINA", "id": "0250068939", "c1": "Cumplido", "com1": "SI CUMPLE", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 147, "name": "AMANGANDI SIMALIZA TANYA PAMELA", "id": "0202701785", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 148, "name": "LEMA TIBANLOMBO LIZANDRO ALCEU", "id": "0202685079", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 149, "name": "CASTRO MORA EDUARDO DOMINGO", "id": "1727117325", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 150, "name": "ANANCOLLA PILLA MANUELA DEL ROCIO", "id": "1805672506", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 151, "name": "BARRAGAN VASCONES WIDINSON ISRAEL", "id": "0250252988", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 152, "name": "SANCHEZ LLANOS MELANY FERNANDA", "id": "1752973121", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 153, "name": "LUMBI SANTILLAN CRISTHIAN ADRIAN", "id": "0202686010", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 154, "name": "INTRIAGO CASTRO MELL MARILIN", "id": "1754933156", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 155, "name": "CHIMBORAZO QUISHPE HENRY RAMIRO", "id": "0503926800", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 156, "name": "FIGUEROA MACIAS AXEL DYLAN", "id": "0952371367", "c1": "No Cumplido", "com1": "", "c2": "No Definido", "c3": "No Definido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 157, "name": "AGUILAR BAYAS WILSON ENRIQUE", "id": "0202464160", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 158, "name": "MELO NARANJO NEYSER PABEL", "id": "1805450333", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 159, "name": "OYAGUE MONAR KATIUSCA ELIZABETH", "id": "0202493540", "c1": "Cumplido", "com1": "SI CUMPLE ACTVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 160, "name": "CASTILLO CADENA YARLI YANI", "id": "2101319636", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 161, "name": "FOGACHO GUINGLA NELSON MAURICIO", "id": "0202404497", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 162, "name": "NUÑEZ AGUIAR MISHEL ESTEFANIA", "id": "0202420899", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 163, "name": "MANOBANDA VILLALVA ANA GRACIELA", "id": "0250341336", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES.", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 164, "name": "GIRALDO REYES MATIAS DANIEL", "id": "1251258057", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 165, "name": "LLUMITAXI QUINATOA KAROLINA SAMANTHA", "id": "0250283223", "c1": "Cumplido", "com1": "SI CUMPLE CON LAS ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 166, "name": "TENELEMA TENELEMA JEFFERSON DARIO", "id": "0250085255", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 167, "name": "GUACHI GUANIN OLGA JACQUELINE", "id": "1850677491", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}, {"nro": 168, "name": "PATIN ESTRELLA CLELIA ROMELIA", "id": "0250012788", "c1": "Cumplido", "com1": "SI CUMPLE CON ACTIVIDADES", "c2": "No Cumplido", "c3": "No Cumplido", "programa": "Jovenes en accion 4", "supervisor": "AGUACHELA PAUCAR EDISON ADRIAN"}];
+    const $ = (id) => document.getElementById(id);
+    const norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const isVal = (r) => norm(r.c1) === 'cumplido';
+
+    const state = { view: 'both', search: '' };
+
+    function showToast(msg) {
+      $('toastMsg').textContent = msg;
+      $('toast').classList.remove('hidden');
+      $('toast').classList.add('flex');
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => $('toast').classList.replace('flex', 'hidden'), 2400);
+    }
+
+    function highlight(text, q) {
+      if (!q) return esc(text);
+      const n = norm(text);
+      const idx = n.indexOf(q);
+      if (idx < 0) return esc(text);
+      return esc(text.slice(0, idx)) + '<mark>' + esc(text.slice(idx, idx + q.length)) + '</mark>' + esc(text.slice(idx + q.length));
+    }
+
+    function renderRows(list, q) {
+      if (!list.length) return '<div class="p-6 text-center text-xs font-bold text-slate-400">Sin registros.</div>';
+      return [...list].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((r, i) => {
+        const ok = isVal(r);
+        return `
+          <div class="p-3 sm:p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 tabular-nums mt-0.5">${i + 1}</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] sm:text-sm font-extrabold text-slate-900 leading-snug break-words">${highlight(r.name, q)}</p>
+                <p class="text-[11px] text-slate-500 font-mono mt-0.5">C.I. ${highlight(r.id, q)} · ${esc(r.programa)}</p>
+                ${r.com1 ? `<p class="text-[11px] font-semibold text-emerald-800 mt-0.5">💬 ${highlight(r.com1, q)}</p>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${ok ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                ${ok ? '✅ Cumplido' : '❌ No Cumplido'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function render() {
+      const val = DATA.filter(isVal);
+      const noval = DATA.filter(r => !isVal(r));
+      const total = DATA.length || 1;
+      $('kpiValPct').textContent = ((val.length / total) * 100).toFixed(1) + '%';
+      $('kpiNoValPct').textContent = ((noval.length / total) * 100).toFixed(1) + '%';
+
+      const q = norm(state.search);
+      $('btnClearSearch').classList.toggle('hidden', !state.search);
+      $('btnClearSearch').classList.toggle('flex', !!state.search);
+
+      const isSearching = q.length > 0;
+      $('sectionGlobalSearch').classList.toggle('hidden', !isSearching);
+      $('sectionVal').classList.toggle('hidden', isSearching || !(state.view === 'val' || state.view === 'both'));
+      $('sectionNoVal').classList.toggle('hidden', isSearching || !(state.view === 'noval' || state.view === 'both'));
+
+      if (isSearching) {
+        const matches = DATA.filter(r => norm(r.name).includes(q) || norm(r.id).includes(q) || norm(r.com1).includes(q));
+        $('countGlobal').textContent = matches.length;
+        $('listGlobal').innerHTML = renderRows(matches, q);
+      } else {
+        $('listVal').innerHTML = renderRows(val, '');
+        $('listNoVal').innerHTML = renderRows(noval, '');
+      }
+    }
+
+    function generatePdf(mode) {
+      if (!window.jspdf || !window.jspdf.jsPDF) return window.print();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const val = DATA.filter(isVal).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const noval = DATA.filter(r => !isVal(r)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      let y = 14;
+
+      function addTable(title, list, color) {
+        if (y > 245) { doc.addPage(); y = 14; }
+        doc.setFillColor(...color);
+        doc.rect(12, y, 186, 12, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.text(`${title} (${list.length})`, 16, y + 7.8);
+        y += 15;
+        doc.autoTable({
+          startY: y,
+          margin: { left: 12, right: 12 },
+          head: [['N°', 'Apellidos y Nombres', 'Cédula', '1er Cumpl.', 'Comentario']],
+          body: list.map((r, i) => [String(i + 1), r.name, r.id, r.c1, r.com1 || '—']),
+          theme: 'grid',
+          styles: { fontSize: 7.5, cellPadding: 1.6 },
+          headStyles: { fillColor: color, textColor: [255, 255, 255] }
+        });
+        y = doc.lastAutoTable.finalY + 7;
+      }
+
+      if (mode === 'val' || mode === 'both') addTable('VALIDADOS · CUMPLIDO', val, [5, 150, 105]);
+      if (mode === 'noval' || mode === 'both') {
+        if (mode === 'both') { doc.addPage(); y = 14; }
+        addTable('NO VALIDADOS · NO CUMPLIDO', noval, [225, 29, 72]);
+      }
+      doc.save(`VALIDADOS_PLAN_GOBIERNO_${mode.toUpperCase()}.pdf`);
+      showToast('📄 PDF descargado');
+    }
+
+    function downloadExcel() {
+      if (!window.XLSX) return;
+      const wb = XLSX.utils.book_new();
+      const fmt = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((r, i) => ({
+        'N°': i + 1, 'Nombres': r.name, 'Cédula': r.id, 'Primer Cumplimiento': r.c1,
+        'Com. Primer Cumplimiento': r.com1, 'Segundo Cumplimiento': r.c2, 'Tercer Cumplimiento': r.c3,
+        'Programa': r.programa, 'Supervisor': r.supervisor
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(DATA.filter(isVal))), 'VALIDADOS');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(DATA.filter(r => !isVal(r)))), 'NO_VALIDADOS');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fmt(DATA)), 'TODOS');
+      XLSX.writeFile(wb, 'VALIDADOS_PLAN_GOBIERNO_JEA4.xlsx');
+      showToast('📊 Excel descargado');
+    }
+
+    async function copyWa(ok) {
+      const list = DATA.filter(r => isVal(r) === ok).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      const lines = [ok ? `*✅ VALIDADOS (${list.length}):*` : `*❌ NO VALIDADOS (${list.length}):*`];
+      list.forEach((r, i) => lines.push(`${i + 1}. ${r.name} (${r.id})`));
+      try { await navigator.clipboard.writeText(lines.join('\n')); showToast('📋 Copiado para WhatsApp'); } catch {}
+    }
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        const base = 'view-btn h-9 px-3 rounded-xl text-xs font-extrabold cursor-pointer';
+        document.querySelectorAll('.view-btn').forEach(b => {
+          const a = b.dataset.view === state.view;
+          if (b.dataset.view === 'val') b.className = a ? `${base} bg-emerald-600 text-white` : `${base} bg-emerald-50 text-emerald-900 border border-emerald-300`;
+          else if (b.dataset.view === 'noval') b.className = a ? `${base} bg-rose-600 text-white` : `${base} bg-rose-50 text-rose-900 border border-rose-300`;
+          else b.className = a ? `${base} bg-slate-900 text-white` : `${base} bg-white text-slate-700 border border-slate-200`;
+        });
+        render();
+      });
+    });
+
+    $('searchInput').addEventListener('input', (e) => { state.search = e.target.value; render(); });
+    $('btnClearSearch').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    $('btnClearBanner').addEventListener('click', () => { state.search = ''; $('searchInput').value = ''; render(); });
+    $('btnPdfAll').addEventListener('click', () => generatePdf('both'));
+    $('btnPdfVal').addEventListener('click', () => generatePdf('val'));
+    $('btnPdfValSec').addEventListener('click', () => generatePdf('val'));
+    $('btnPdfNoVal').addEventListener('click', () => generatePdf('noval'));
+    $('btnPdfNoValSec').addEventListener('click', () => generatePdf('noval'));
+    $('btnExcel').addEventListener('click', downloadExcel);
+    $('btnCopyVal').addEventListener('click', () => copyWa(true));
+    $('btnCopyNoVal').addEventListener('click', () => copyWa(false));
+
+    render();
+  })();
+  </script>
+</body>
+</html>
